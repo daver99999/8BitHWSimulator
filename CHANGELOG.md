@@ -11,11 +11,16 @@ PET, by David Green, github.com/daver99999). It started as antirez's
 ## Unreleased
 
 - Memotech MTX500 (4000-04), stage 1 (David Green): netlist typed from the service manual schematic (170 parts, 279 nets), board table and a layout picture on the board grid.
-  No machine model yet (no ROM images). Open points are in docs/MTX500_NETLIST_NOTES.md.
+  Open points are in docs/MTX500_NETLIST_NOTES.md.
 - New chip cores for the MTX, each with a unit test in tests/chips: chips/z80ctc.h (Z80 CTC: timer and counter modes, prescalers, interrupt priority and RETI),
   chips/sn76489.h (SN76489AN: three tones at clock / (32 x N), 2 dB attenuation, 15 bit noise) and chips/tms9929.h (TMS9929A: CPU ports, status and /INT, Graphics I / II,
   Text and Multicolor modes, sprites with the 5S and coincidence flags, 342 x 313 pixel-clock frame). Not yet wired into a machine.
 
+- Memotech MTX500 (4000-04), stage 2 (David Green): the pin level machine (src/mtx500.c, `--machine mtx500`). Z80, Z80 CTC, TMS9929A, SN76489A, the PAL and the two ROMs are pin level
+  models; the 74LS decoders/latches, the eight 4164s with the RAS/CAS timing chain (RC delays one step each), the 74LS193 clock divider, the CD4070 reset gate and the keyboard matrix are
+  the netlist's own. It boots the OS to the BASIC "Ready" prompt (tests/mtx500/machine.sh, boot.c). ROMs: roms/mtx500/os.rom, basic.rom, assem.rom (8192 bytes each, not shipped).
+  The PAL IC4's input wiring is INFERRED (pins 1-9 to A15, A14, A13, /MREQ, RELCPMH, R0-R2, /RFSH) and its logic is the MTX memory map: the fuse map is in no document. Not modelled: the video RAM's
+  RAS/CAS traffic (the VDP draws from its internal 16K), the PAL video board, tape, sound output level, the DART.
 - **CPC 464 tape port checked.** `SAVE` raises the motor line (PC4, Q101) when a key is pressed at the REC/PLAY prompt and, after the ROM's start-up wait, writes the tape signal on WRDATA (`tests/cpc464/tape.c`; an open IC107 pin 12 stops it). Reading a tape is not built: RDDATA (IC107 pin 25) is not driven.
 
 - **CPC 464 printer port checked.** With BUSY held low, `PRINT #8,"A"` puts `A`, CR, LF on PRN pins 2-8 with a /STROBE for each through IC112, IC106 and IC110, and faults on those chips change the bytes as expected (`tests/cpc464/printer.c`, results in `docs/FAULT_TESTS.md`). With BUSY left high (no printer) the command waits and nothing is strobed.

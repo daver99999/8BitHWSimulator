@@ -110,7 +110,7 @@ net('ROM_P27', U('9H') + '.27', U('8H') + '.27')
 # links.  Parts list says which are fitted (wire links LK1c, 2c, 3h, 4c, 5c, 6 (2r 4c), 7 (4), 10, 11).
 # Each lettered position is its own 2-pad link; a fitted one is a wire (modelled as a 0 ohm resistor).
 def link(ref, a, b, fitted, why=''):
-    part(ref, 'LINK' if not fitted else 'WIRELINK', 2, 'fitted' if fitted else 'open')
+    part(ref, 'LINK' if not fitted else 'WIRELINK', 2, 'fitted' if fitted else 'DASHED (not fitted)')
     net(a, ref + '.1'); net(b, ref + '.2')
 
 link('LK1ab', 'ROM_P26', V5, False);   link('LK1c', 'ROM_P26', 'A13', True)
@@ -127,15 +127,20 @@ unsure('ROM A is taken as the 16K IC46 (it is the one enabled by CEA) and ROM B 
 # PAL 6A (IC4, PAL14L4).  Outputs O1 CEA, O2 (->6B inverter), O3 NA15, O4 (-> RAS/CAS timing).
 # Inputs are drawn as bare arrows with NO signal names, so the input nets are named after the pin.
 ic('6A', 'PAL14L4', 20, 'PAL14L4'); pwr('6A', 20, 10)
+# INFERRED input wiring (see the UNSURE note below): the signals the memory map needs, on the pins in the order the arrows are drawn.
+PAL_INFERRED = {1: 'A15', 2: 'A14', 3: 'A13', 4: 'MREQ', 5: 'RECPM', 6: 'R0', 7: 'R1', 8: 'R2', 9: 'RFSH'}
 for p in (1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 18, 19):
-    net('PAL_I%d' % p, U('6A') + '.%d' % p)
+    if p in PAL_INFERRED: net(PAL_INFERRED[p], U('6A') + '.%d' % p)
+    else: net('PAL_I%d' % p, U('6A') + '.%d' % p)
 net('CEA', U('6A') + '.17'); net('PAL_O2', U('6A') + '.16', U('6B') + '.11'); net('NA15', U('6A') + '.15')
 net('PAL_O4', U('6A') + '.14')
 # LK7 chooses pin 11 (I10): position 2 = +5V, position 4 = 0V.  Parts list "7 (4)" -> position 4.
 net('PAL_I11', U('6A') + '.11')
 link('LK7p2', 'PAL_I11', V5, False); link('LK7p4', 'PAL_I11', GND, True)
-unsure('PAL IC4 (PAL14L4): the drawing shows the input pins as unlabelled arrows, and the fuse map is not in the manual, so the inputs are named '
-       'PAL_I<pin> and the PAL logic itself must come from the memory map / a PAL read.  LK7 fitted position is from the parts list "7 (4)".')
+unsure('PAL IC4 (PAL14L4): the drawing shows the input pins as unlabelled arrows and the fuse map is not in any document.  Pins 1-9 are WIRED HERE BY INFERENCE '
+       'to A15, A14, A13, MREQ, RECPM (port 0 bit 7), R0, R1, R2 and RFSH, because those are what the memory map of the MTX needs; pins 12, 13, 18, 19 are left '
+       'as stubs (PAL_I<pin>).  The machine model uses a behavioural PAL built from MEMU\'s memory map.  VERIFY with a continuity meter from each IC4 pin '
+       'to the board (docs/MTX500_NETLIST_NOTES.md has the checklist).  LK7 fitted position is from the parts list "7 (4)".')
 # R0/R1/R2 wired-AND with a 4K7 pull-up (R13): they feed ROM chip-select logic
 net('ROMX', U('6B') + '.9'); rc('R13', 'R', '4K7', V5, 'ROMX')
 for r, n in (('DR0', 'R0'), ('DR1', 'R1'), ('DR2', 'R2')):

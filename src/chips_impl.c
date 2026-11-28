@@ -12,3 +12,6 @@
 #include "m6522.h"
 #include "m6545.h"
 #include "ay8912.h"
+#include "z80ctc.h"
+#include "tms9929.h"
+#include "sn76489.h"
