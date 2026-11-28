@@ -10,6 +10,9 @@ PET, by David Green, github.com/daver99999). It started as antirez's
 
 ## Unreleased
 
+- Memotech MTX500 (4000-04), stage 1 (David Green): netlist typed from the service manual schematic (170 parts, 279 nets), board table and a layout picture on the board grid.
+  No machine model yet (no CTC / TMS9929A / SN76489 core, no ROM images). Open points are in docs/MTX500_NETLIST_NOTES.md.
+
 - **CPC 464 tape port checked.** `SAVE` raises the motor line (PC4, Q101) when a key is pressed at the REC/PLAY prompt and, after the ROM's start-up wait, writes the tape signal on WRDATA (`tests/cpc464/tape.c`; an open IC107 pin 12 stops it). Reading a tape is not built: RDDATA (IC107 pin 25) is not driven.
 
 - **CPC 464 printer port checked.** With BUSY held low, `PRINT #8,"A"` puts `A`, CR, LF on PRN pins 2-8 with a /STROBE for each through IC112, IC106 and IC110, and faults on those chips change the bytes as expected (`tests/cpc464/printer.c`, results in `docs/FAULT_TESTS.md`). With BUSY left high (no printer) the command waits and nothing is strobed.
