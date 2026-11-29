@@ -213,11 +213,12 @@ net('MPA7', U('6C') + '.4'); net('MPA6', U('6C') + '.12'); net('MPA5', U('6C') +
 for a_pin, b_pin, an, bn in ((2, 3, 'A10', 'A3'), (5, 6, 'A9', 'A2'), (11, 10, 'A8', 'A1'), (14, 13, 'A7', 'A0')):
     net(an, U('6D') + '.%d' % a_pin); net(bn, U('6D') + '.%d' % b_pin)
 net('MPA3', U('6D') + '.4'); net('MPA2', U('6D') + '.7'); net('MPA1', U('6D') + '.9'); net('MPA0', U('6D') + '.12')
-# LK6: fitted "2r 4c": pin 2 (A14) to R, pin 4 (NA15) to C.  R feeds mux input A (6C.2), C feeds input B (6C.3)
-link('LK6_2R', 'A14', 'MA_6C_A1', True); link('LK6_4C', 'NA15', 'MA_6C_B1', True)
-link('LK6_2H', 'A14', V5, False); link('LK6_4L', 'NA15', GND, False)
-unsure('LK6 is a 4-position swap link.  Fitted "2r 4c" (parts list) is read as A14 -> mux A input (row address bit 7) and NA15 -> mux B '
-       'input (column address bit 7); the 3 unfitted positions are shown open.  Verify against the board.')
+# LK6 as measured on David's board: pad 2 (A14) -> R via a wire -> 6C.3 (mux B, column address bit 7); the top-middle pad (+5V) -> H via a
+# wire -> 6C.2 (mux A, row address bit 7 tied high).  NA15 goes only to the "4" pad, which is not wired to anything.
+link('LK6_2R', 'A14', 'MA_6C_B1', True); link('LK6_CH', V5, 'MA_6C_A1', True)
+link('LK6_4', 'NA15', 'LK6_4_NC', False)
+unsure('LK6 (measured): A14 -> mux B (column bit 7), +5V -> mux A (row bit 7), NA15 unused.  Row bit 7 tied high and A15 unused means only '
+       '32K of the 64K DRAM array is addressed; the chips (OKI M3732H-20RS) are 32K x 1 parts, i.e. this is a 32K MTX500.')
 MEM = ['5C', '2D', '3D', '4D', '4C', '5D', '2C', '3C']
 for i, loc in enumerate(MEM):
     ic(loc, 'DRAM64K', 16, '4164')

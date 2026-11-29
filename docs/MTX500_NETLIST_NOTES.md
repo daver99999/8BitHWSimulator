@@ -82,3 +82,6 @@ VDP pin 36 -> J13 pin 5 (Y): good (confirms the swap).
 - R14 = 680R (blue, grey, brown) and C6 = 68pF: the ORIGINAL RAS/CAS timing chain. The October 1984 modification (330R / 33pF) was NOT done on this board.
 - LK10 fitted: VDP pin 33 -> +5V (Z80 pin 11) beeps.
 - LK9 fitted (cap on): VDP pin 34 beeps to both pads.
+- LK11 fitted: VDP pin 12 -> GND (Z80 pin 29) beeps.
+- LK6 (measured): pad 2 = A14 (Z80 pin 4); wire 2-R; R -> 74LS157 6C pin 3 (B input, column address bit 7). Top-middle pad = +5V (Z80 pin 11); wire to H; H -> 6C pin 2 (A input, row bit 7). 6C pin 4 (1Y) -> DRAM A7 (pin 9). NA15 (PAL pin 15) goes only to the unwired "4" pad.
+  Consequence: DRAM row bit 7 is tied high and A15 is not used, so only 32K is addressed. The RAM parts are OKI M3732H-20RS (32K x 1): this is a 32K MTX500. The netlist LK6 wiring is corrected to this.
