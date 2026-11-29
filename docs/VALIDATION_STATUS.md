@@ -21,7 +21,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 ## Machines left to validate (David's list "Machines left to validate", 2026-11-22)
 | # | Machine | Built from | Status |
 |---|---|---|---|
-| 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | IN PROGRESS: clock path checks 1-11 done (see below) |
+| 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | Clock path and keyboard measured (see below); UC3 pins 9/12/13 still differ from the netlist |
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | not started |
 | 6 | Commodore Plus/4 | schematic 310164 | not started |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
@@ -53,3 +53,9 @@ Measured on David's real board:
 Open: the "4" pad of LK6 has no onward trace that I could find (NA15 unused); LK1, 2, 13, 4, 5 not measured.
 
 Not modelled (open): video RAM RAS/CAS traffic (the 4116s are on the board but the VDP draws from its own 16K), PAL video board, tape, sound output level, DART.
+
+### #4 VIC-20 324001: keyboard (measured 2026-11-29)
+- All 16 matrix lines match the netlist: P10 pins 20..13 (ROW0..7) go to UAB1 pins 2..9 (PA0..PA7), and P10 pins 12..5 (COL0..7) go to UAB1 pins 10..17 (PB0..PB7).
+- RESTORE: P10 pin 3 to UAB3 pin 40 (CA1). P10 pin 1 is ground (UE10 pin 21). P10 pin 4 is +5V (UE10 pin 8). P10 has NO pin 2 on this board (a keyed gap); the netlist's +5V on pin 2 is harmless.
+- UC4 pin 4 (RAM select) to UC3 pin 4: good.
+- Still open on this board: UC3 pins 9, 12 and 13 and UE10 pin 3 (see the clock path above).
