@@ -85,3 +85,7 @@ VDP pin 36 -> J13 pin 5 (Y): good (confirms the swap).
 - LK11 fitted: VDP pin 12 -> GND (Z80 pin 29) beeps.
 - LK6 (measured): pad 2 = A14 (Z80 pin 4); wire 2-R; R -> 74LS157 6C pin 3 (B input, column address bit 7). Top-middle pad = +5V (Z80 pin 11); wire to H; H -> 6C pin 2 (A input, row bit 7). 6C pin 4 (1Y) -> DRAM A7 (pin 9). NA15 (PAL pin 15) goes only to the unwired "4" pad.
   Consequence: DRAM row bit 7 is tied high and A15 is not used, so only 32K is addressed. The RAM parts are OKI M3732H-20RS (32K x 1): this is a 32K MTX500. The netlist LK6 wiring is corrected to this.
+
+## Video RAM data order (measured 2026-11-29)
+VDP RD7..RD0 (pins 25..32) go to pin 14 (data out) of 4G, 4F, 5G, 5F, 6F, 7F, 7G, 6G in that order: the drawing's order is right. (4G = top-right of the video RAM block, 4F = top-left, 6G = 3rd from top on the right, 7G = bottom right.)
+Pin 2 (data in) of 4G did NOT beep to VDP pin 25 (twice), nor did pin 2 of any 4116: where the data-in pins go is unresolved.

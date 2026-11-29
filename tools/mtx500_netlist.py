@@ -374,9 +374,9 @@ for loc, rd in VRAM:
     net(V12, v + '.8'); net(V5, v + '.9'); net(VN5, v + '.1'); net(GND, v + '.16')
     for pin, ad in ((5, 0), (7, 1), (6, 2), (12, 3), (11, 4), (10, 5), (13, 6)): net('VAD%d' % ad, v + '.%d' % pin)
     net('RD%d' % rd, v + '.2', v + '.14')
-unsure('TMS9929A: pin 33 is drawn as "-5V" but linked (LK10) to +5V; pin 36 is drawn for both RESET (left) and Y (right).  RESET is kept on 36 '
-       'and Y is put on pin 34 (the 9929A luminance pin) - CHECK; the R-Y (38) and B-Y (35) pins are as drawn.  The 4116 data-bit order '
-       '(4G=RD7, 4F=RD6, 5G=RD5, 5F=RD4, 6F=RD3, 7F=RD2, 7G=RD1, 6G=RD0) is read from the nesting of the drawn lines.')
+unsure('TMS9929A (measured): RESET is pin 34 via LK9, Y is pin 36 (to J13 pin 5), LK10 fitted.  The 4116 data-OUT pins (14) are confirmed against the VDP RD pins: '
+       '4G=RD7 (VDP pin 25), 4F=RD6, 5G=RD5, 5F=RD4, 6F=RD3, 7F=RD2, 7G=RD1, 6G=RD0 (VDP pin 32).  The 4116 data-IN pin (2) did NOT beep to VDP pin 25 on '
+       '4G or to pin 25 of any other 4116: where pin 2 goes is unresolved, so the netlist still ties pin 2 to the same RD net (unverified).')
 unsure('TMS9929A bit naming: the drawing calls pin 17 "CD0" and ties it to D0; the VDP datasheet numbers the same pin CD7.  The drawing is followed.')
 # VDP-side links to the PAL video board (J13)
 part('J13', 'CONN', 5, 'PAL board 5 way'); net('AUDHI', 'J13.1'); net(GND, 'J13.2'); net('B-Y', 'J13.3'); net('R-Y', 'J13.4')
