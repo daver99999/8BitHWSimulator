@@ -7,7 +7,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 - Check `git remote get-url origin` before every push: the sandbox keeps resetting it to https://github.com/daver99999/pethwsimulator (GitHub redirects it, but set it back).
 - Beep checks: board unpowered, meter in continuity mode, ONE check at a time, chip numbers and pin numbers, wait for G (beep) or N (no continuity) before the next. Record every answer in the machine's beep-check doc.
 - Commit trailers: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01CM68eVcyQDTb5KQtPczbcw`.
-- Dropped by David: CPC gate array strobe timings, Atari CTRL/BREAK keys, CPC monitor analog levels, further Atari 800 tracing.
+- Dropped by David: CPC gate array strobe timings, Atari CTRL/BREAK keys, CPC monitor analog levels, further Atari 800 tracing, and finishing the Atari 800 CPU/personality/RAM cards and main-board leftovers (R129/R158 packs, unplaced parts): that step will never be done.
 
 ## Done (beep checks finished)
 - Commodore PET 4032 / 8032 (list items 1)
@@ -55,6 +55,3 @@ Checks still to do on David's real board:
 5. Whether the October 1984 timing-chain modification was done (R14 680R -> 330R, C6 68pF -> 33pF or removed).
 
 Not modelled (open): video RAM RAS/CAS traffic (the 4116s are on the board but the VDP draws from its own 16K), PAL video board, tape, sound output level, DART.
-
-## Other unfinished work (not beep checks)
-- Atari 800 CPU/personality/RAM cards and main-board leftovers (R129/R158 packs, 9 unplaced parts): David has said the Atari beep checks are finished; this is only about placement/netlist tidy-up, not scheduled.
