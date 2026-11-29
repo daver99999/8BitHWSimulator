@@ -59,3 +59,8 @@ Not modelled (open): video RAM RAS/CAS traffic (the 4116s are on the board but t
 - RESTORE: P10 pin 3 to UAB3 pin 40 (CA1). P10 pin 1 is ground (UE10 pin 21). P10 pin 4 is +5V (UE10 pin 8). P10 has NO pin 2 on this board (a keyed gap); the netlist's +5V on pin 2 is harmless.
 - UC4 pin 4 (RAM select) to UC3 pin 4: good.
 - Still open on this board: UC3 pins 9, 12 and 13 and UE10 pin 3 (see the clock path above).
+
+### #4 VIC-20 324001: closed with open items (2026-11-29, David's call)
+- Phase-1 net measured: UB7 pin 35, UB4 pin 11, UD8 pin 19, UE8 pin 19 are one net.
+- NOT found, after many probes (all N): UC3 pin 12 to any other UC3, UC2, UB7 (34, 35, 36, 37) or UE10 pin; UC3 pin 9 to any UE10 pin; UE10 pin 3 to any UC3 pin or UB4 pin 11; UB7 pin 35 to any UC3 or UC2 pin. The netlist still has UC3 pin 12 on PHI1 and UC3 pin 9 on UE10 pin 3 (CPU_PHI1). The simulator needs those gate inputs wired to something (leaving them open stalls the boot at PC 119E), so where they really go is unresolved. Do not trust UC3 gates 3 and 4 until traced.
+- Also not measured: C48 (not found on the board), FB10 itself.
