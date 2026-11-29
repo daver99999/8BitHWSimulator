@@ -76,3 +76,4 @@ The PAL's logic is still a behavioural model from MEMU's memory map (the fuse ma
 
 ## VDP reset pin (measured 2026-11-29)
 VDP (9F) pin 36 has no continuity to either LK9 pad, Z80 pin 26 or CD4070 pin 1. VDP pin 34 beeps to BOTH LK9 pads (the jumper cap is fitted). So on this board RESET is on pin 34 (via LK9 to the main RESET net) and Y (luminance, to J13 pin 5) is on pin 36, not the other way round as first drawn. The netlist and the VDP pin string are corrected.
+VDP pin 36 -> J13 pin 5 (Y): good (confirms the swap).
