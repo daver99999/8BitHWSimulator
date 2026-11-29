@@ -30,7 +30,7 @@ int main(int argc, char **argv) {
         b->m->monitor(b, img);
         FILE *fp = fopen(argv[2], "wb");
         fprintf(fp, "P6\n%d %d\n255\n", MTX_SCREEN_W, MTX_SCREEN_H);
-        for (int i = 0; i < MTX_SCREEN_W * MTX_SCREEN_H; i++) { uint32_t c = img[i]; fputc((c >> 16) & 255, fp); fputc((c >> 8) & 255, fp); fputc(c & 255, fp); }
+        for (int i = 0; i < MTX_SCREEN_W * MTX_SCREEN_H; i++) { uint32_t c = img[i]; fputc(c & 255, fp); fputc((c >> 8) & 255, fp); fputc((c >> 16) & 255, fp); }
         fclose(fp);
     }
     return 0;
