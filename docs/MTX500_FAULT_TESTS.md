@@ -18,4 +18,17 @@ Observed on the simulator, NOT yet compared with the real board. The runner read
 | Keyboard drive latch removed | U3A | still boots to Ready; keys would not scan |
 | VDP removed | U9F | still reaches Ready in the CPU, but there would be no video: the runner's text dump is not a monitor |
 
-Not covered yet: stuck address/data lines (use `U1E.5:open` style specs), video RAM faults (the 4116 traffic is not modelled), sound, tape.
+## Video RAM faults (the VDP now runs real RAS/CAS cycles into the eight 4116s)
+| Fault | What the screen text shows (150 frames) |
+|---|---|
+| U4G removed (RD7 chip) | readable: ASCII text has bit 7 low, so only inverse/graphics characters would be wrong |
+| U6G removed (RD0 chip) | garbage characters (every code has its low bit forced) |
+| VDP pin 10 (AD0) open | no text |
+| VDP pin 9 (AD1) open | doubled characters ("eaeadydy"): neighbouring addresses collide |
+| VDP pin 1 (/RAS) open | no text |
+| VDP pin 2 (/CAS) open | no text |
+| VDP pin 11 (R/W) open | no text |
+| U4G pin 14 (data out) open | readable (bit 7 only) |
+Caveat: the 4116 refresh and the data-in pin wiring (unresolved on the real board) are not modelled.
+
+Not covered yet: stuck address/data lines on the main RAM (use `U1E.5:open` style specs), sound, tape.

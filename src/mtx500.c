@@ -6,10 +6,9 @@
  * it into CPUPHI (the Z80), CTCPHI (the CTC) and PHI (the sound chip and the expansion bus). The VDP has its own 10.6875 MHz crystal: its pixel
  * clock (half of that) is counted from the same time base. The 74LS193 (9E) divides CLKX by 13 for the CTC's CK13 input as on the board.
  *
- * WHAT IS MODELED: Z80A, Z80 CTC, TMS9929A (internal video RAM), SN76489A, the PAL (memory map), the two ROMs, the 74LS decoders and latches,
+ * WHAT IS MODELED: Z80A, Z80 CTC, TMS9929A with its eight 4116 video RAMs (real RAS/CAS cycles on the board's pins), SN76489A, the PAL (memory map), the two ROMs, the 74LS decoders and latches,
  * the eight 4164s and their address multiplexers (the RC delays of the RAS/CAS timing chain are one step each), the 74LS273 port latches,
- * the keyboard matrix. NOT modeled: the video RAM's own RAS/CAS traffic (the VDP draws from its internal 16K and the eight 4116s are only
- * on the board), the analog parts (PAL video board, tape, power supply, the sound's analog level), the DART and the expansion port's devices.
+ * the keyboard matrix. NOT modeled: the video RAM refresh and the data-in wiring of the 4116s (unresolved on the real board), the analog parts (PAL video board, tape, power supply, the sound's analog level), the DART and the expansion port's devices.
  * The PAL IC4's logic is the memory map of the MTX (as MEMU documents it) and its input wiring is inferred (docs/MTX500_NETLIST_NOTES.md):
  * the fuse map is in no document. The purpose is to troubleshoot the board, not to load programs. */
 #include "mtx500.h"
@@ -202,21 +201,60 @@ static const part_type_t PT_MTX_CTC = { "Z80 CTC",
     "TRG3:T TRG2:T TRG1:T TRG0:T GND:P D0:X D1:X D2:X D3:X", ct_eval, ct_commit, ct_reset, sizeof(ctc_state_t), TECH_NMOS };
 
 /* ------------------------------------------------------------------------ */
-/* TMS9929A (9F): the CPU port, the interrupt and the picture; the DRAM interface is not modeled               */
+/* TMS9929A (9F): the CPU port, the interrupt and the picture; video RAM through the 4116s on the board        */
 /* ------------------------------------------------------------------------ */
 
-typedef struct { tms9929_t vdp; double acc; uint8_t io_done, rdata; } vdp_state_t;
+/* The VDP's own memory cycle.  Every video RAM access the core makes (the CPU port and the picture fetches) is a real dynamic-RAM cycle on the
+ * board: the VDP puts the row address on AD0-AD7 and takes /RAS low, puts the column address and R/W, takes /CAS low, then reads (or drives) RD0-RD7,
+ * and releases everything.  The eight 4116s on the board see it through the nets, so an open address line, a shorted RAS, a missing chip or a dead
+ * data bit changes what comes back.  The cycle runs synchronously inside the commit (settle, then commit the 4116s by hand); the board is left in
+ * precharge afterwards.  'seen' keeps the last value the VDP saw for each address: it is what the screen dump shows. */
+typedef struct {
+    tms9929_t vdp; double acc; uint8_t io_done, rdata;
+    uint8_t ras, cas, rw, ad, rd_en, rdv;        /* what the VDP drives on the memory bus */
+    sim_t *s; part_t *self; int vr_part[8]; int nvr;
+    uint8_t seen[16384];
+} vdp_state_t;
 static const int vd_data_pins[8] = { 17, 18, 19, 20, 21, 22, 23, 24 };
+static const int vd_rd_pins[8] = { 32, 31, 30, 29, 28, 27, 26, 25 };      /* RD0..RD7 */
 enum { VD_MODE = 13, VD_CSW = 14, VD_CSR = 15, VD_INT = 16 };
 static void vd_eval(sim_t *s, part_t *p) {
     vdp_state_t *st = p->state;
     bool rd = !pin_in(s, p, VD_CSR);
     part_drive_bus(s, p, vd_data_pins, 8, st->rdata, rd && st->io_done == 1);
     pin_out(s, p, VD_INT, tms9929_int(&st->vdp) ? DRV_LO : DRV_HI);
+    pin_out(s, p, 1, DRV_BIT(st->ras)); pin_out(s, p, 2, DRV_BIT(st->cas)); pin_out(s, p, 11, DRV_BIT(st->rw));
+    for (int i = 0; i < 8; i++) pin_out(s, p, 10 - i, DRV_BIT((st->ad >> i) & 1));
+    part_drive_bus(s, p, vd_rd_pins, 8, st->rdv, st->rd_en);
 }
+static void vd_bus(vdp_state_t *st) { sim_mark_dirty(st->s, (int)(st->self - st->s->parts)); sim_settle(st->s); }
+static void vd_commit_ram(vdp_state_t *st) {
+    sim_t *s = st->s;
+    if (!st->nvr) {
+        for (int i = 0; i < s->nparts && st->nvr < 8; i++) if (s->parts[i].commit == PT_4116.commit) st->vr_part[st->nvr++] = i;
+    }
+    for (int i = 0; i < st->nvr; i++) { part_t *q = &s->parts[st->vr_part[i]]; if (!q->dead) q->commit(s, q); }
+    sim_settle(s);
+}
+static uint8_t vd_cycle(vdp_state_t *st, uint16_t a, bool write, uint8_t data) {
+    sim_t *s = st->s; part_t *p = st->self;
+    uint8_t got = 0;
+    st->ad = (uint8_t)(a & 0x7F); st->rw = 1; vd_bus(st);                      /* row address */
+    st->ras = 0; vd_bus(st); vd_commit_ram(st);                                /* /RAS falls: the row is latched */
+    st->ad = (uint8_t)((a >> 7) & 0x7F); st->rw = !write;                      /* column address, R/W */
+    if (write) { st->rdv = data; st->rd_en = 1; }
+    vd_bus(st);
+    st->cas = 0; vd_bus(st); vd_commit_ram(st);                                /* /CAS falls: read or write */
+    if (!write) got = (uint8_t)part_read_bus(s, p, vd_rd_pins, 8);
+    st->cas = 1; st->ras = 1; st->rw = 1; st->rd_en = 0; vd_bus(st); vd_commit_ram(st);   /* precharge */
+    return got;
+}
+static uint8_t vd_vr(void *ctx, uint16_t a) { vdp_state_t *st = ctx; uint8_t v = vd_cycle(st, a, false, 0); st->seen[a & 0x3FFF] = v; return v; }
+static void vd_vw(void *ctx, uint16_t a, uint8_t v) { vdp_state_t *st = ctx; vd_cycle(st, a, true, v); st->seen[a & 0x3FFF] = v; }
 static void vd_commit(sim_t *s, part_t *p) {
     vdp_state_t *st = p->state;
     int self = (int)(p - s->parts);
+    st->s = s; st->self = p; st->vdp.ctx = st; st->vdp.vr = vd_vr; st->vdp.vw = vd_vw;
     bool rd = !pin_in(s, p, VD_CSR), wr = !pin_in(s, p, VD_CSW);
     int mode = pin_in(s, p, VD_MODE);
     bool before = tms9929_int(&st->vdp);
@@ -227,7 +265,7 @@ static void vd_commit(sim_t *s, part_t *p) {
     while (st->acc >= 1.0) { st->acc -= 1.0; tms9929_tick(&st->vdp); }
     if (tms9929_int(&st->vdp) != before || rd) sim_mark_dirty(s, self);
 }
-static void vd_reset(sim_t *s, part_t *p) { (void)s; vdp_state_t *st = p->state; memset(st, 0, sizeof(*st)); tms9929_reset(&st->vdp); }
+static void vd_reset(sim_t *s, part_t *p) { (void)s; vdp_state_t *st = p->state; memset(st, 0, sizeof(*st)); tms9929_reset(&st->vdp); st->ras = st->cas = st->rw = 1; }
 static const part_type_t PT_MTX_VDP = { "TMS9929A",
     "RAS:O CAS:O AD7:O AD6:O AD5:O AD4:O AD3:O AD2:O AD1:O AD0:O R/W:O GND:P MODE:T /CSW:T /CSR:T /INT:O CD0:X CD1:X CD2:X CD3:X "
     "CD4:X CD5:X CD6:X CD7:X RD7:X RD6:X RD5:X RD4:X RD3:X RD2:X RD1:X RD0:X VDPV:P RESET:T B-Y:O Y:O VCC:P R-Y:O XTAL2A:m XTAL2B:m",
@@ -548,7 +586,7 @@ static void mtx_print_text(board_t *b) {
     int cols = (v->reg[1] & 0x10) ? 40 : 32;
     for (int r = 0; r < 24; r++) {
         char line[64];
-        for (int c = 0; c < cols; c++) { uint8_t ch = v->vram[(nt + (unsigned)(r * cols + c)) & 0x3FFF]; line[c] = (ch >= 32 && ch < 127) ? (char)ch : ' '; }
+        for (int c = 0; c < cols; c++) { uint8_t ch = ((vdp_state_t *)b->sim.parts[z->p_vdp].state)->seen[(nt + (unsigned)(r * cols + c)) & 0x3FFF]; line[c] = (ch >= 32 && ch < 127) ? (char)ch : ' '; }
         line[cols] = 0;
         printf("%s\n", line);
     }
