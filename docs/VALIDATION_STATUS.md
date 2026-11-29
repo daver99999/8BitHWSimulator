@@ -22,7 +22,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | # | Machine | Built from | Status |
 |---|---|---|---|
 | 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | CLOSED 2026-11-29 by David: clock path and keyboard measured; UC3 pins 9/12 and UE10 pin 3 unresolved (see below) |
-| 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | not started |
+| 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | core beep checks DONE 2026-11-29 (40 checks, no mismatch); see the C16 section below |
 | 6 | Commodore Plus/4 | schematic 310164 | not started |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | not started |
@@ -64,3 +64,22 @@ Not modelled (open): video RAM RAS/CAS traffic (the 4116s are on the board but t
 - Phase-1 net measured: UB7 pin 35, UB4 pin 11, UD8 pin 19, UE8 pin 19 are one net.
 - NOT found, after many probes (all N): UC3 pin 12 to any other UC3, UC2, UB7 (34, 35, 36, 37) or UE10 pin; UC3 pin 9 to any UE10 pin; UE10 pin 3 to any UC3 pin or UB4 pin 11; UB7 pin 35 to any UC3 or UC2 pin. The netlist still has UC3 pin 12 on PHI1 and UC3 pin 9 on UE10 pin 3 (CPU_PHI1). The simulator needs those gate inputs wired to something (leaving them open stalls the boot at PC 119E), so where they really go is unresolved. Do not trust UC3 gates 3 and 4 until traced.
 - Also not measured: C48 (not found on the board), FB10 itself.
+
+## #5 Commodore 16 ASSY 250443 (PCB 251789-01 REV A): beep checks DONE 2026-11-29
+David's board has been modified: PAL conversion (17.734 MHz crystal) and a 64K RAM mod (two HM48464P-15 in U5 and U6, a blue wire to U8 and a yellow wire to U7 from a 2-pin plug beside the RF modulator), and U4 is an M27128 EPROM (U3 is the original 318006-01). **David's call: treat the board as stock and do not check the mod.** The netlist in tools/c16_board.py (schematic 251788) is therefore unchanged and still NTSC with 4416s; the wires on U7 (probably pin 2) and U8 (probably pin 14, the +5V ties of the unused column-address inputs) were read from the photos and never measured.
+
+Counting used for all checks: connectors at the top of the board, pin 1 of every DIP at the bottom-left, pin N at the top-left, numbers along the bottom row left to right and then along the top row right to left. CN2 (keyboard header): pin 1 at the left end, pin 20 at the right end.
+
+All of these gave G (continuity), board unpowered:
+- Clock: U1 pin 14 (CLKIN) to R7 (either leg; the crystal legs could not be reached); U1 pin 12 (phase 0) to U2 pin 1 and to U16 pin 8; U1 pin 10 (/RAS) to U5 pin 5; U1 pin 11 (/CAS) to U5 pin 16.
+- MUX: U7 pin 1 to U8 pin 1; U2 pin 23 to U8 pin 1; U1 pin 9 to U8 pin 1 (the first try gave N, the retry with the probe pressed on the joint gave G: a probe contact problem, not a fault).
+- Bus control: U1 pin 34 to U2 pin 2 (BA/RDY); U1 pin 35 to U2 pin 4 (AEC); U1 pin 5 to U14 pin 1 (/CS0); U1 pin 6 to U14 pin 15 (/CS1).
+- Reset: U2 pin 40 to U15 pin 1; U9 pin 2 to U2 pin 40.
+- Keyboard columns: CN2 pins 18, 15, 14, 17, 7, 9, 10, 3 to U1 pins 15 to 22 (COL0 to COL7).
+- Keyboard rows: CN2 pins 19, 8, 12, 11, 13, 1, 16, 6 to U13 pins 2 to 9 (ROW0 to ROW7); CN2 pin 4 to U13 pin 10 (GND); U13 pin 19 to U16 pin 12 (/KEYPORT).
+- Data bus: U1 pin 25 to U2 pin 38 (D0); U1 pin 32 to U2 pin 31 (D7). RAM data order: U5 pin 2 to U2 pin 38 (D0); U6 pin 2 to U2 pin 34 (D4).
+- Address bus: U1 pin 3 to U2 pin 6 (A0); U1 pin 36 to U2 pin 22 (A15).
+- ROM selects: U14 pin 4 to U3 pin 22 (BASIC); U14 pin 12 to U4 pin 22 (KERNAL).
+- ROM latch clock: U12 pin 1 to U15 pin 9.
+
+Not measured: the joystick, serial, cassette, power and video connectors, the crystal legs and the oscillator transistors, the mod wiring, and everything on the PAL conversion. No netlist change was needed.
