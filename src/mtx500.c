@@ -230,7 +230,7 @@ static void vd_commit(sim_t *s, part_t *p) {
 static void vd_reset(sim_t *s, part_t *p) { (void)s; vdp_state_t *st = p->state; memset(st, 0, sizeof(*st)); tms9929_reset(&st->vdp); }
 static const part_type_t PT_MTX_VDP = { "TMS9929A",
     "RAS:O CAS:O AD7:O AD6:O AD5:O AD4:O AD3:O AD2:O AD1:O AD0:O R/W:O GND:P MODE:T /CSW:T /CSR:T /INT:O CD0:X CD1:X CD2:X CD3:X "
-    "CD4:X CD5:X CD6:X CD7:X RD7:X RD6:X RD5:X RD4:X RD3:X RD2:X RD1:X RD0:X VDPV:P Y:O B-Y:O RESET:T VCC:P R-Y:O XTAL2A:m XTAL2B:m",
+    "CD4:X CD5:X CD6:X CD7:X RD7:X RD6:X RD5:X RD4:X RD3:X RD2:X RD1:X RD0:X VDPV:P RESET:T B-Y:O Y:O VCC:P R-Y:O XTAL2A:m XTAL2B:m",
     vd_eval, vd_commit, vd_reset, sizeof(vdp_state_t), TECH_NMOS };
 
 /* ------------------------------------------------------------------------ */
