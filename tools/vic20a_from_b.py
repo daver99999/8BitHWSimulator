@@ -64,6 +64,8 @@ OVERRIDES = {
     'UB4': {'1': 'Net-(UAB1-CB2)', '2': 'Net-(UAB3-PA1)', '3': 'Net-(UAB1-CA2)', '4': 'Net-(UAB3-PA0)',
             '5': 'Net-(UAB3-PA7)', '6': 'Net-(P1-ATN-IN)', '8': '/RES', '9': 'Net-(UB6-Q)', '10': 'Net-(FB11-Pad2)',
             '11': 'PHI1', '12': None, '13': None},
+    # measured on David's 324001: UB9 pins 8+13 (FB4) go to the 6560 pin 38 and UB9 pins 10+11 (FB5) to pin 39 (the 250403 has them the other way)
+    'UB7': {'38': 'DOT_A', '39': 'DOT_B'},
     'Y1': {'1': 'OSC_AIN'},
     'R5': {'1': 'OSC_AIN', '2': 'OSC_AOUT'},
     'R6': {'1': 'OSC_AOUT', '2': 'OSC_BOUT'},

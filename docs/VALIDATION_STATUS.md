@@ -21,7 +21,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 ## Machines left to validate (David's list "Machines left to validate", 2026-11-22)
 | # | Machine | Built from | Status |
 |---|---|---|---|
-| 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | IN PROGRESS: check 1 asked, no answer yet |
+| 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | IN PROGRESS: clock path checks 1-11 done (see below) |
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | not started |
 | 6 | Commodore Plus/4 | schematic 310164 | not started |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
@@ -36,7 +36,9 @@ Routine for each: the clock path first, then the keyboard (diode order, connecto
 - UB9 is a 74LS02 used as the oscillator: OSC_AOUT = UB9 pins 1, 5, 6, 9 and R5 pin 2. OSC_BOUT = UB9 pins 4 and 12 and C48 pin 2.
 - UB9 pins 8 and 13 go to FB4 pin 2, then FB4 pin 1 = DOT_A = 6560 (UB7) pin 39. UB9 pins 10 and 11 go to FB5 pin 2, then FB5 pin 1 = DOT_B = UB7 pin 38.
 - UB7 pin 35 (VIC_PHI1) -> FB10 -> PHI1 -> UC3 pin 12 (74LS02). UC3 makes CPU_PHI0 (pin 2, pulled up by R14 180R), CPU_PHI1 (pin 9) and CPU_PHI2 (pin 3) for the 6502 UE10 pins 37, 3 and 39.
-- **Check 1 (waiting for G or N): Y1 pin 1 to UB9 pin 2, expected G.**
+- Measured 2026-11-29 on David's 324001: Y1 pin 1 to UB9 pin 2 (G). OSC_BOUT: UB9 pin 4 to pin 12 (G). OSC_AOUT: UB9 pin 1 to pins 9, 5, 6 (G). OSC_AIN: UB9 pin 2 to pin 3 (G). C48 could not be found on the board (not measured).
+- **Difference from the netlist:** UB9 pins 8 and 13 (FB4 net) go to UB6/UB7 **pin 38**, and UB9 pins 10 and 11 (FB5 net) go to **pin 39** (UB7 6560). The 250403-derived netlist had them the other way round. Fixed in tools/vic20a_from_b.py (UB7 override) and src/vic20a_board_data.c; the simulated board still boots to READY (3583 BYTES FREE).
+- Next: UB7 pin 35 (VIC_PHI1) to UC3 pin 12 through FB10, then UC3's phases to the 6502.
 
 ## MTX500 (4000-04): beep checks DONE 2026-11-29 (details in docs/MTX500_NETLIST_NOTES.md)
 State: netlist, grid layout, Z80 CTC / SN76489 / TMS9929A cores, pin-level machine (src/mtx500.c). It boots the OS to the BASIC Ready prompt and takes the keyboard (tests/mtx500/machine.sh). ROMs are local only: roms/mtx500/os.rom, basic.rom, assem.rom.
