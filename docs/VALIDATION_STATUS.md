@@ -38,7 +38,8 @@ Routine for each: the clock path first, then the keyboard (diode order, connecto
 - UB7 pin 35 (VIC_PHI1) -> FB10 -> PHI1 -> UC3 pin 12 (74LS02). UC3 makes CPU_PHI0 (pin 2, pulled up by R14 180R), CPU_PHI1 (pin 9) and CPU_PHI2 (pin 3) for the 6502 UE10 pins 37, 3 and 39.
 - Measured 2026-11-29 on David's 324001: Y1 pin 1 to UB9 pin 2 (G). OSC_BOUT: UB9 pin 4 to pin 12 (G). OSC_AOUT: UB9 pin 1 to pins 9, 5, 6 (G). OSC_AIN: UB9 pin 2 to pin 3 (G). C48 could not be found on the board (not measured).
 - **Difference from the netlist:** UB9 pins 8 and 13 (FB4 net) go to UB6/UB7 **pin 38**, and UB9 pins 10 and 11 (FB5 net) go to **pin 39** (UB7 6560). The 250403-derived netlist had them the other way round. Fixed in tools/vic20a_from_b.py (UB7 override) and src/vic20a_board_data.c; the simulated board still boots to READY (3583 BYTES FREE).
-- Next: UB7 pin 35 (VIC_PHI1) to UC3 pin 12 through FB10, then UC3's phases to the 6502.
+- Clock path, measured: UB7 pin 35 -> UB4 pin 11 (G). UB4 pin 10 -> UE10 pin 37 (G, via FB11). UE10 pin 39 -> UC3 pin 3 (G). UC3 pin 2 -> UE10 pin 37 (G). UC3 pin 1 -> UC2 pin 3 (G, via FB12).
+- **Does NOT match the netlist:** UB7 pin 35 has no continuity to UC3 pins 11, 12 or 13; UC3 pin 12 has none to UB4 pin 11; UE10 pin 3 (6502 phase 1 out) has none to ANY UC3 pin (UC3 pin 9 included). The netlist has UC3 pin 12 on PHI1 and UC3 pin 9 on CPU_PHI1. The real wiring of UC3 pins 9, 12 and 13 is still to be found; the simulated board boots anyway.
 
 ## MTX500 (4000-04): beep checks DONE 2026-11-29 (details in docs/MTX500_NETLIST_NOTES.md)
 State: netlist, grid layout, Z80 CTC / SN76489 / TMS9929A cores, pin-level machine (src/mtx500.c). It boots the OS to the BASIC Ready prompt and takes the keyboard (tests/mtx500/machine.sh). ROMs are local only: roms/mtx500/os.rom, basic.rom, assem.rom.
