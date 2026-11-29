@@ -61,5 +61,13 @@ Measured one pin at a time, unpowered, meter on continuity. The first guess (A15
 | 18 | P3 | 5A pin 19 |
 | 19 | R0 | 5A pin 2 (the first try said no; the second said yes) |
 
-Not a PAL input on this board: /RFSH, /M1, /IORQ, /WR. Still to measure: the outputs (17 /CEA to IC46 pin 22; 16 to 6B pin 11; 15 NA15 to LK6; 14 to 2B pin 3).
+Not a PAL input on this board: /RFSH, /M1, /IORQ, /WR.
+
+PAL outputs (measured 2026-11-29):
+- pin 17 -> ROM IC46 (9H) pin 22 (/CEA): good.
+- pin 16 -> 6B (74LS04) pin 11: good.
+- pin 14 -> 2B pin 3: good.
+- pin 15 -> LK6 top-left pad (silkscreen "4"): good.
+
+LK6 on this board (photo): pads top row 4 / C / L, bottom row 2 / R / H. A wire joins 2-R (bottom-left to bottom-middle) and a diagonal wire joins the top-middle pad to H (bottom-right). The "4" pad has NO continuity to any other LK6 pad. Its onward trace was NOT found: no continuity to 74LS157 6C/6D pins 14, 2, 5, 11, to pin 9 of the 5C DRAM, or to 74LS04 6B pins 1-7. The netlist's LK6 "2r 4c" mapping is therefore unverified; keep as is until the "4" pad's destination is found.
 The PAL's logic is still a behavioural model from MEMU's memory map (the fuse map is in no document).
