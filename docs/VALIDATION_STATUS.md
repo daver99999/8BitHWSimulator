@@ -42,7 +42,7 @@ Routine for each: the clock path first, then the keyboard (diode order, connecto
 State: netlist (170 parts, 270 nets), grid layout, Z80 CTC / SN76489 / TMS9929A cores, pin-level machine (src/mtx500.c). It boots the OS to the BASIC Ready prompt and takes the keyboard (tests/mtx500/machine.sh). Pushed as commits up to de97095 on branch ts2068-support. ROMs are local only: roms/mtx500/os.rom, basic.rom, assem.rom.
 
 Checks still to do on David's real board:
-1. PAL IC4 (grid 6A) input wiring is INFERRED (the drawing has bare arrows, the fuse map is in no document). Continuity, expected G:
+1. DONE 2026-11-29: PAL IC4 (grid 6A) INPUT pins measured, see docs/MTX500_NETLIST_NOTES.md (LK7 position 2 is fitted). STILL TO DO: the four OUTPUT pins (17, 16, 15, 14). Old text: PAL IC4 input wiring was INFERRED (the drawing has bare arrows, the fuse map is in no document). Continuity, expected G:
    - IC4 pin 1 to Z80 IC7 pin 5 (A15)  <- first check
    - IC4 pin 2 to Z80 pin 4 (A14); pin 3 to Z80 pin 3 (A13); pin 4 to Z80 pin 19 (/MREQ)
    - IC4 pin 5 to 74LS273 5A pin 9 (RECPM, port 0 bit 7); pins 6, 7, 8 to 5A pins 2, 5, 6 (R0, R1, R2)

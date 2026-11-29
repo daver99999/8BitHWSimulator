@@ -40,21 +40,26 @@ The cell pitch is estimated, so chip positions are good to a few mm; passives ar
 - Expansion edge connector rows 25-30 follow the Memotech Speculator schematic (Tony Brewer / Dave Stevenson, 2013), which lists each of the 5A outputs once: A25 CTCIEO, A26 P1, A27 P3, A28 R1, A29 /RE_CPM, A30 SER02; B25 P0, B26 P2, B27 R0, B28 R2, B29 SER01, B30 0V.  The MTX drawing repeated P1/P2 on those pins (misprint).  Row A pins 1-30 are J10.1-30 and row B pins 1-30 are J10.31-60 in this netlist.  The drawing labels pin A5/B5 "KEYWAY" (no contact).  LK12 (IE0 to the connector IEO) is shown as a 2-pad link, open (not in the parts list as fitted).  GROM on A1 is the /GROM output of 5B.
 - Decoupling capacitors from the parts list (C7-C10 47nF, C16/C18/C21/C23-C27 100nF, C17 etc.) are not placed individually; the schematic does not show them.  The drawn caps C5, C6, C11, C12, C13, C14, C17, C38-C40, C49-C61 are included.
 
-## PAL IC4: continuity checklist (inferred input wiring)
+## PAL IC4: continuity results (David's board, 2026-11-29)
 
-The drawing shows the PAL's input pins as bare arrows. The netlist and the model assume (unpowered board, meter on continuity from the IC4 pin to a pin of the named net):
+Measured one pin at a time, unpowered, meter on continuity. The first guess (A15 on pin 1 and so on) was wrong; these are the measured inputs:
 
-| IC4 pin | assumed net | check against |
+| IC4 pin | net | measured against |
 |---|---|---|
-| 1 | A15 | Z80 pin 5 |
+| 1 | A13 | Z80 pin 3 |
 | 2 | A14 | Z80 pin 4 |
-| 3 | A13 | Z80 pin 3 |
-| 4 | /MREQ | Z80 pin 19 |
-| 5 | RECPM (port 0 bit 7) | 5A pin 9 |
-| 6, 7, 8 | R0, R1, R2 | 5A pins 2, 5, 6 |
-| 9 | /RFSH | Z80 pin 28 |
-| 11 | LK7: 0V in position 4 | GND |
-| 12, 13, 18, 19 | not used by the model (left as stubs) | anything else they reach |
+| 3 | A15 | Z80 pin 5 |
+| 4 | P2 | 5A pin 16 |
+| 5 | R1 | 5A pin 5 |
+| 6 | R2 | 5A pin 6 |
+| 7 | P1 | 5A pin 15 |
+| 8 | /MREQ | Z80 pin 19 |
+| 9 | /RD | Z80 pin 21 |
+| 11 | +5V (LK7 position 2 is fitted, not 4) | Z80 pin 11 and IC4 pin 20 |
+| 12 | P0 | 5A pin 12 |
+| 13 | RECPM (port 0 bit 7) | 5A pin 9 |
+| 18 | P3 | 5A pin 19 |
+| 19 | R0 | 5A pin 2 (the first try said no; the second said yes) |
 
-Outputs, which are in the drawing: 17 /CEA to IC46 pin 22, 16 to the 74LS04 (6B pin 11), 15 NA15 to LK6, 14 to the RAS/CAS chain (2B pin 3).
-Any pin that does not agree is the first thing to correct in `PAL_INFERRED` (tools/mtx500_netlist.py) and in `pal_eval()` (src/mtx500.c).
+Not a PAL input on this board: /RFSH, /M1, /IORQ, /WR. Still to measure: the outputs (17 /CEA to IC46 pin 22; 16 to 6B pin 11; 15 NA15 to LK6; 14 to 2B pin 3).
+The PAL's logic is still a behavioural model from MEMU's memory map (the fuse map is in no document).

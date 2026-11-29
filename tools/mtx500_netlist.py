@@ -127,20 +127,18 @@ unsure('ROM A is taken as the 16K IC46 (it is the one enabled by CEA) and ROM B 
 # PAL 6A (IC4, PAL14L4).  Outputs O1 CEA, O2 (->6B inverter), O3 NA15, O4 (-> RAS/CAS timing).
 # Inputs are drawn as bare arrows with NO signal names, so the input nets are named after the pin.
 ic('6A', 'PAL14L4', 20, 'PAL14L4'); pwr('6A', 20, 10)
-# INFERRED input wiring (see the UNSURE note below): the signals the memory map needs, on the pins in the order the arrows are drawn.
-PAL_INFERRED = {1: 'A15', 2: 'A14', 3: 'A13', 4: 'MREQ', 5: 'RECPM', 6: 'R0', 7: 'R1', 8: 'R2', 9: 'RFSH'}
+# MEASURED on David's board 2026-11-29 (continuity, one pin at a time): the PAL's inputs.  Pin 11 is tied to +5V (not to ground as the LK7 reading suggested).
+PAL_INFERRED = {1: 'A13', 2: 'A14', 3: 'A15', 4: 'P2', 5: 'R1', 6: 'R2', 7: 'P1', 8: 'MREQ', 9: 'RD', 12: 'P0', 13: 'RECPM', 18: 'P3', 19: 'R0'}
 for p in (1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 18, 19):
-    if p in PAL_INFERRED: net(PAL_INFERRED[p], U('6A') + '.%d' % p)
-    else: net('PAL_I%d' % p, U('6A') + '.%d' % p)
+    net(PAL_INFERRED[p], U('6A') + '.%d' % p)
 net('CEA', U('6A') + '.17'); net('PAL_O2', U('6A') + '.16', U('6B') + '.11'); net('NA15', U('6A') + '.15')
 net('PAL_O4', U('6A') + '.14')
-# LK7 chooses pin 11 (I10): position 2 = +5V, position 4 = 0V.  Parts list "7 (4)" -> position 4.
+# LK7 chooses pin 11 (I10): position 2 = +5V, position 4 = 0V.  MEASURED on David's board: pin 11 is at +5V (continuity to IC4 pin 20), so position 2 is the fitted one
+# (the parts list "7 (4)" does not apply to his board).
 net('PAL_I11', U('6A') + '.11')
-link('LK7p2', 'PAL_I11', V5, False); link('LK7p4', 'PAL_I11', GND, True)
-unsure('PAL IC4 (PAL14L4): the drawing shows the input pins as unlabelled arrows and the fuse map is not in any document.  Pins 1-9 are WIRED HERE BY INFERENCE '
-       'to A15, A14, A13, MREQ, RECPM (port 0 bit 7), R0, R1, R2 and RFSH, because those are what the memory map of the MTX needs; pins 12, 13, 18, 19 are left '
-       'as stubs (PAL_I<pin>).  The machine model uses a behavioural PAL built from MEMU\'s memory map.  VERIFY with a continuity meter from each IC4 pin '
-       'to the board (docs/MTX500_NETLIST_NOTES.md has the checklist).  LK7 fitted position is from the parts list "7 (4)".')
+link('LK7p2', 'PAL_I11', V5, True); link('LK7p4', 'PAL_I11', GND, False)
+unsure('PAL IC4 (PAL14L4): the INPUT pins are measured on David\'s board (A13 A14 A15 P2 R1 R2 P1 /MREQ /RD +5V P0 RECPM P3 R0 on pins 1-9, 11-13, 18, 19); the OUTPUT '
+       'pins are as drawn and still to be measured; the fuse map is in no document, so the machine model uses a behavioural PAL built from MEMU\'s memory map.')
 # R0/R1/R2 wired-AND with a 4K7 pull-up (R13): they feed ROM chip-select logic
 net('ROMX', U('6B') + '.9'); rc('R13', 'R', '4K7', V5, 'ROMX')
 for r, n in (('DR0', 'R0'), ('DR1', 'R1'), ('DR2', 'R2')):

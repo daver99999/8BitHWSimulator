@@ -119,18 +119,19 @@ static const part_type_t PT_MTX_ROM8 = { "2764 ROM",
     "D7:O /CE:M A10:M /OE:M A11:M A9:M A8:M NC:m /PGM:m VCC:P", rom8_eval, 0, 0, 0, TECH_NMOS };
 
 /* ------------------------------------------------------------------------ */
-/* PAL14L4 (6A): the memory map. INFERRED: pins 1-9 are wired to A15 A14 A13 /MREQ RELCPMH R0 R1 R2 /RFSH (the drawing has bare arrows) and the  */
+/* PAL14L4 (6A): the memory map. The INPUT pins are measured on David's board (A13 A14 A15 P2 R1 R2 P1 /MREQ /RD +5V P0 RECPM P3 R0); the logic is inferred */
 /* equations are what the MTX's map needs (ROM mode: $0000-1FFF the OS, $2000-3FFF BASIC when R=0, the 8K ROM or an external ROM otherwise;     */
 /* RAM mode: RAM everywhere). O1 /CEA, O2 low for a ROM B / external ROM access, O3 the DRAM's row bit 7 (A15), O4 low for a RAM access.      */
 /* ------------------------------------------------------------------------ */
 
 static void pal_eval(sim_t *s, part_t *p) {
-    bool a15 = pin_in(s, p, 1), a14 = pin_in(s, p, 2), a13 = pin_in(s, p, 3), mreq = !pin_in(s, p, 4), ram_mode = pin_in(s, p, 5);
-    int r = pin_in(s, p, 6) | (pin_in(s, p, 7) << 1) | (pin_in(s, p, 8) << 2);
+    bool a13 = pin_in(s, p, 1), a14 = pin_in(s, p, 2), a15 = pin_in(s, p, 3), mreq = !pin_in(s, p, 8), rd = !pin_in(s, p, 9), ram_mode = pin_in(s, p, 13);
+    int r = pin_in(s, p, 19) | (pin_in(s, p, 5) << 1) | (pin_in(s, p, 6) << 2);                       /* R0 R1 R2 */
+    int pg = pin_in(s, p, 12) | (pin_in(s, p, 7) << 1) | (pin_in(s, p, 4) << 2) | (pin_in(s, p, 18) << 3);   /* P0 P1 P2 P3 */
     bool win = !ram_mode && !a15 && !a14;                   /* $0000-3FFF with the ROMs in */
-    bool cea = win && mreq && (!a13 || r == 0);
-    bool x = win && mreq && a13 && r != 0;
-    bool ram = mreq && !win;
+    bool cea = win && mreq && rd && (!a13 || r == 0);
+    bool x = win && mreq && rd && a13 && r != 0;
+    bool ram = mreq && !win && (pg == 0 || (a15 && a14)); /* the internal 64K: page 0, and the top 16K always */
     pin_out(s, p, 17, DRV_BIT(!cea));
     pin_out(s, p, 16, DRV_BIT(!x));
     pin_out(s, p, 15, DRV_BIT(a15));
