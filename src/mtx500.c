@@ -518,7 +518,8 @@ static void mtx_monitor(board_t *b, uint32_t *out) {
                 uint32_t g = ((b->snow_seed >> 24) & 0xFF) * 3 / 4;
                 c = (g << 16) | (g << 8) | g;
             }
-            out[y * MTX_SCREEN_W + x] = 0xFF000000u | c;
+            /* the palette is 0xRRGGBB, the screen buffer is 0xAABBGGRR */
+            out[y * MTX_SCREEN_W + x] = 0xFF000000u | ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF);
         }
 }
 
