@@ -21,7 +21,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 ## Machines left to validate (David's list "Machines left to validate", 2026-11-22)
 | # | Machine | Built from | Status |
 |---|---|---|---|
-| 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | Clock path and keyboard measured (see below); UC3 pins 9/12/13 still differ from the netlist |
+| 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | CLOSED 2026-11-29 by David: clock path and keyboard measured; UC3 pins 9/12 and UE10 pin 3 unresolved (see below) |
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | not started |
 | 6 | Commodore Plus/4 | schematic 310164 | not started |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
