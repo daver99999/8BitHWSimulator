@@ -193,14 +193,19 @@ net('CN3_5', 'FB12.2', 'CN3.5')
 net('CN3_6', 'FB13.2', 'CN3.6')
 
 # keyboard: 6529B U27 ports P0-P7 are the rows (FB41-48), the TED's K0-K7 the columns (FB49-56)
+# The row beads are not numbered in row order on the board. Measured on David's board 2026-11-30: ROW7 (U27 pin 9) is
+# FB46. The other rows follow from the order of the beads down the column, which matches the keyboard header pin
+# order (top to bottom FB49 52 47 50 51 45 43 44 55 54 42 53 48 56 46: the column beads all sit where their header
+# pins are); FB41 is the unlabelled top bead on header pin 18 (ROW1). Only ROW7 was beeped.
+row_fb = [47, 41, 42, 45, 43, 44, 48, 46]
 row_pin = [15, 18, 7, 12, 11, 10, 5, 1]
 col_pin = [17, 14, 13, 16, 6, 8, 9, 2]
 net('/KEYPORT', 'U27.19', 'U19.12')
 net('+5V', 'U27.20', 'C41.1')
 net('GND', 'U27.10', 'C41.2')
 for i in range(8):
-    net('ROW%d' % i, 'U27.%d' % (2 + i), 'FB%d.1' % (41 + i))
-    net('CN8_%d' % row_pin[i], 'FB%d.2' % (41 + i), 'CN8.%d' % row_pin[i])
+    net('ROW%d' % i, 'U27.%d' % (2 + i), 'FB%d.1' % row_fb[i])
+    net('CN8_%d' % row_pin[i], 'FB%d.2' % row_fb[i], 'CN8.%d' % row_pin[i])
     net('K%d' % i, 'FB%d.1' % (49 + i))
     net('CN8_%d' % col_pin[i], 'FB%d.2' % (49 + i), 'CN8.%d' % col_pin[i])
 net('GND', 'CN8.3')
