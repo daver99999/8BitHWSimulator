@@ -19,7 +19,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 MODELS = {
     'U1': ('PT_6803', '6803', 'ROLE_CHIP', 'cpu', 'MC6803 CPU with its own 128 bytes of RAM, timer and ports: EXTAL 3.58 MHz, E 0.89 MHz'),
     'U2': ('PT_74LS373', '74LS373', 'ROLE_GLUE', None, '74LS373: holds the low byte of the address (the 6803 multiplexes it with the data, AS latches it)'),
-    'U3': ('PT_TMS2564', 'ROM', 'ROLE_ROM', 'ROM', 'TMS2564 ROM, 8K: Microcolor BASIC ($E000-$FFFF)'),
+    'U3': ('PT_2364', 'ROM', 'ROLE_ROM', 'ROM', '2364 mask ROM (SIMB8364M), 24 pins, 8K: Microcolor BASIC ($E000-$FFFF)'),
     'U4': ('PT_74LS155', '74LS155', 'ROLE_GLUE', None, '74LS155: the chip selects from A14, A15 (the video RAM, the ROM, the keyboard and the video latch)'),
     'U5': ('PT_74LS367', '74LS367', 'ROLE_GLUE', None, '74LS367: the CPU\'s address for the video RAM (while the CPU uses it)'),
     'U6': ('PT_74LS367', '74LS367', 'ROLE_GLUE', None, '74LS367: the CPU\'s address for the video RAM (while the CPU uses it)'),
@@ -39,6 +39,10 @@ MODELS = {
 # Mistakes of the schematic: the 6803's A12 (pin 25) is drawn on the net of A11 (pin 26 is too), which leaves the net A12 (the ROM,
 # the decoder's gate U20 and the expansion connector) without a driver. The pin is A12 on the real board.
 PATCH = {('U1', '25'): 'A12'}
+# The schematic draws U3 as a 28 pin TMS2564 symbol; the board has a 24 pin 2364 mask ROM (SIMB8364M), checked on David's board
+# 2026-11-30: A12 on pin 21, chip select on pin 20. Symbol pad -> real pin (the symbol's pads 1, 2, 26, 27, 28 are only supplies).
+U3_REMAP = {str(n): str(n - 2) for n in range(3, 26)}
+U3_REMAP.update({'26': '24', '28': '24', '27': None, '1': None, '2': None})
 PASSIVE = ('R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'RN1', 'C8')
 OTHER = ('X101', 'S1', 'J4', 'J5', 'E.')
 
@@ -109,6 +113,13 @@ def main():
             if part in take:
                 padnet[(part, pad)] = name
     padnet.update(PATCH)
+    for (r, pad), nm in list(padnet.items()):
+        if r == 'U3':
+            del padnet[(r, pad)]
+    for name, members in nets.items():
+        for part, pad in members:
+            if part == 'U3' and U3_REMAP.get(pad):
+                padnet[('U3', U3_REMAP[pad])] = name
     netnames = sorted({n for n in padnet.values() if sum(1 for k, v in padnet.items() if v == n) > 0})
     idx = {n: i for i, n in enumerate(netnames)}
 
@@ -124,6 +135,7 @@ def main():
         if ref in MODELS or ref in ('J4', 'J5', 'E.', 'S1'):
             n = max(numeric) if numeric else len(names)
             if ref in ('U2', 'U7'): n = 20
+            if ref == 'U3': n = 24
             if ref == 'U12' or ref == 'U13' or ref == 'U20' or ref == 'U18': n = 14
             if ref in ('U19',): n = 16
         else:

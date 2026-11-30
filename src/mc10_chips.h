@@ -3,7 +3,7 @@
 #include "parts.h"
 #include "../chips/m6803.h"
 
-extern const part_type_t PT_6803, PT_XTAL_MC10, PT_74LS155, PT_74LS367, PT_74LS76, PT_MC14503, PT_TMS2564;
+extern const part_type_t PT_6803, PT_XTAL_MC10, PT_74LS155, PT_74LS367, PT_74LS76, PT_MC14503, PT_2364;
 
 /* The CPU core of an MC6803 part (registers, for the monitor and for tests). */
 const m6803_t *mc10_cpu_core(sim_t *s, int part);

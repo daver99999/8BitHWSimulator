@@ -167,19 +167,19 @@ const part_type_t PT_MC14503 = { "MC14503B",
     mc14503_eval, 0, 0, 0, TECH_CMOS };
 
 /* ------------------------------------------------------------------------ */
-/* TMS2564: 8K x 8 ROM in a 28 pin case (the MC-10's BASIC), selected by pin 22 */
+/* 2364: 8K x 8 mask ROM in a 24 pin case (SIMB8364M, the MC-10's BASIC), selected by pin 20 (active low) */
 /* ------------------------------------------------------------------------ */
 
-static const int t2564_a[13] = { 10, 9, 8, 7, 6, 5, 4, 3, 25, 24, 21, 20, 23 };
-static const int t2564_d[8] = { 11, 12, 13, 15, 16, 17, 18, 19 };
+static const int r2364_a[13] = { 8, 7, 6, 5, 4, 3, 2, 1, 23, 22, 19, 18, 21 };
+static const int r2364_d[8] = { 9, 10, 11, 13, 14, 15, 16, 17 };
 
-static void t2564_eval(sim_t *s, part_t *p) {
+static void r2364_eval(sim_t *s, part_t *p) {
     rom_state_t *st = p->state;
-    bool selected = !pin_in(s, p, 22);
-    unsigned addr = selected ? part_read_bus(s, p, t2564_a, 13) : 0;
-    part_drive_bus_cached(s, p, t2564_d, 8, st->data ? st->data[addr] : 0xFFu, selected, &st->out_cache);
+    bool selected = !pin_in(s, p, 20);
+    unsigned addr = selected ? part_read_bus(s, p, r2364_a, 13) : 0;
+    part_drive_bus_cached(s, p, r2364_d, 8, st->data ? st->data[addr] : 0xFFu, selected, &st->out_cache);
 }
-const part_type_t PT_TMS2564 = { "TMS2564 ROM",
-    "VPP:P /CS1:m A7:M A6:M A5:M A4:M A3:M A2:M A1:M A0:M D0:O D1:O D2:O GND:P D3:O D4:O D5:O D6:O D7:O A11:M A10:M /E:M "
-    "A12:M A9:M A8:M VCC:P CS2:m VCC2:P",
-    t2564_eval, 0, 0, sizeof(rom_state_t), TECH_NMOS };
+const part_type_t PT_2364 = { "2364 ROM",
+    "A7:M A6:M A5:M A4:M A3:M A2:M A1:M A0:M D0:O D1:O D2:O GND:P D3:O D4:O D5:O D6:O D7:O A11:M A10:M /CS:M "
+    "A12:M A9:M A8:M VCC:P",
+    r2364_eval, 0, 0, sizeof(rom_state_t), TECH_NMOS };

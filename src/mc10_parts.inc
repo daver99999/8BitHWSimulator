@@ -2,7 +2,7 @@
     { "IC2", &PT_XTAL_MC10, "XTAL", ROLE_CLOCK, "xtal", "MC1372 video modulator: its oscillator runs the 3.579545 MHz crystal (the colour and RF parts are not simulated)" },
     { "U1", &PT_6803, "6803", ROLE_CHIP, "cpu", "MC6803 CPU with its own 128 bytes of RAM, timer and ports: EXTAL 3.58 MHz, E 0.89 MHz" },
     { "U2", &PT_74LS373, "74LS373", ROLE_GLUE, NULL, "74LS373: holds the low byte of the address (the 6803 multiplexes it with the data, AS latches it)" },
-    { "U3", &PT_TMS2564, "ROM", ROLE_ROM, "ROM", "TMS2564 ROM, 8K: Microcolor BASIC ($E000-$FFFF)" },
+    { "U3", &PT_2364, "ROM", ROLE_ROM, "ROM", "2364 mask ROM (SIMB8364M), 24 pins, 8K: Microcolor BASIC ($E000-$FFFF)" },
     { "U4", &PT_74LS155, "74LS155", ROLE_GLUE, NULL, "74LS155: the chip selects from A14, A15 (the video RAM, the ROM, the keyboard and the video latch)" },
     { "U5", &PT_74LS367, "74LS367", ROLE_GLUE, NULL, "74LS367: the CPU's address for the video RAM (while the CPU uses it)" },
     { "U6", &PT_74LS367, "74LS367", ROLE_GLUE, NULL, "74LS367: the CPU's address for the video RAM (while the CPU uses it)" },

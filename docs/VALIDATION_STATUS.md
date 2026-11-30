@@ -27,7 +27,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | not started |
 | 10 | Dragon 64 (issue 6) | Dragon schematics KiCad PCB | not started |
-| 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | not started |
+| 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core); ROM fixed to 24-pin 2364 |
 
 Routine for each: the clock path first, then the keyboard (diode order, connectors), then whatever a boot does not prove. Only boards David has in hand can be measured (ask).
 
@@ -106,3 +106,24 @@ All of these gave G (continuity), board unpowered:
 - **Bead numbers:** U27 pin 9 (ROW7) goes to bead **FB46**, not FB48 as in tools/plus4_board.py (the netlist numbers the row beads FB41 to FB48 in row order). The pin side of the net matches the header (FB46 on CN8 pin 1 = ROW7), so only the reference designators of the row beads differ. Fixed in tools/plus4_board.py and src/plus4_board_data.c on 2026-11-30: only ROW7 = FB46 was measured; the other row beads (ROW0 FB47, ROW1 FB41, ROW2 FB42, ROW3 FB45, ROW4 FB43, ROW5 FB44, ROW6 FB48) come from the order of the beads down the column matching the header pin order, which every column bead agreed with, and are not beeped.
 - **Y1 (crystal):** U1 pin 14 to a Y1 lead gave N when David tried it (CLKIN is U1.14, R7.1, Y1.1, Q2.2 in the netlist). The leads come out of the top of the can inside the shield and may have been hard to reach, or the netlist may be wrong at Y1. Not resolved; R7 and Q2 were not measured.
 - Not measured (short plan): FB41 to FB45 and FB47/FB48 bead positions, columns and rows 1 to 6 at the header, address bus bits 1 to 14, data bits 1 to 6, RAM chips U12 to U17, the ROM latch (U21/U22), the user port, joystick, serial, cassette, power and video connectors.
+
+## #11 Tandy MC-10 (board marked "MC-10", number 20261011): beep checks DONE 2026-11-30 (core)
+The board has a factory NTSC fix: a 74LS32 (U20 in the netlist) piggy-backed on U12 (74LS14) with three yellow wires. Per Tandy's service manual the memory-write disable is ORed with A12 so the 4K RAM does not overlap the 16K segment; the netlist already had it as U20, so nothing was added. The oscillator and crystal sit inside the modulator shield can and were not reachable.
+
+Pin-1 positions: U1 (6803) pin 1 at the end nearest J4, left row; pin 40 across from it. All other chips count from their pin 1 end (notch or dot), left row down, right row back up.
+
+All of these gave G (continuity), board unpowered:
+- Clock: U1 pin 3 to U13 pin 4 and to U12 pin 12 (3.579545 MHz net); U1 pin 40 (E) to U4 pin 1.
+- Factory mod wires: U20 pin 1 to U12 pin 8 (/SEL); U20 pin 2 to **U3 pin 21** (A12); U20 pin 3 to U4 pin 14 (second decoder enable).
+- ROM (U3): U4 pin 4 to U3 pin 20 (chip select); U2 pin 6 to U3 pin 8 (A0); U1 pin 37 to U3 pin 9 (D0).
+- RAM write: U13 pin 3 to U9 pin 21.
+- Keyboard: U13 pin 11 to U14 pin 15 (/KEYRD); U14 pin 3 to U1 pin 37 (D0); U1 pin 13 to J5 pin 1 (KR0); J4 pin 1 to U14 pin 2 (KB0).
+- Video: U11 pin 3 to U9 pin 9 (VD0); U11 pin 22 to U9 pin 8 (VA0); U6 pin 7 to U11 pin 22 (VA0 buffer); U13 pin 6 to U11 pin 33 (VDG clock).
+- Control: U1 pin 38 (R/!W) to U12 pin 5; U12 pin 6 to U13 pin 12 (inverted write; needed the probe pressed on the joint on the second try); U1 pin 6 to U12 pin 4 (/RESET); U1 pin 22 (A15) to U4 pin 3.
+
+**Differences from the netlist:**
+- **ROM (U3):** the board has a 24-pin 2364 mask ROM (SIMB8364M), not the 28-pin TMS2564 drawn in the schematic. A12 is on pin 21 (David measured), chip select on pin 20. tools/mc10_sch2c.py now maps the schematic's symbol pads to the real 24 pins (pad n to pin n-2 for 3 to 25, supplies to pin 24 and pin 12 GND) and src/mc10_chips.c has the new PT_2364 part (pin 12 GND, pin 24 +5V). src/mc10_board_data.c, mc10_parts.inc regenerated; compiles.
+- The first R/!W check (U1 pin 38 to U13 pin 12) gave N: that was my mistake, the line goes through the inverter in U12 first (pin 38 to U12 pin 5, U12 pin 6 to U13 pin 12), both G.
+
+Not measured: the crystal and modulator (shield can), RAM data and address bits other than bit 0, the decoder's other outputs, U5/U7/U8/U18/U19, the keyboard columns and rows other than bit 0, the cassette, expansion and video connectors.
+
