@@ -23,7 +23,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 |---|---|---|---|
 | 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | CLOSED 2026-11-29 by David: clock path and keyboard measured; UC3 pins 9/12 and UE10 pin 3 unresolved (see below) |
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | core beep checks DONE 2026-11-29 (40 checks, no mismatch); see the C16 section below |
-| 6 | Commodore Plus/4 | schematic 310164 | not started |
+| 6 | Commodore Plus/4 | schematic 310164 | core beep checks DONE 2026-11-30 (short plan, 38 checks); one open item (Y1) and one bead-number difference, see the Plus/4 section below |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | not started |
 | 10 | Dragon 64 (issue 6) | Dragon schematics KiCad PCB | not started |
@@ -83,3 +83,26 @@ All of these gave G (continuity), board unpowered:
 - ROM latch clock: U12 pin 1 to U15 pin 9.
 
 Not measured: the joystick, serial, cassette, power and video connectors, the crystal legs and the oscillator transistors, the mod wiring, and everything on the PAL conversion. No netlist change was needed.
+
+## #6 Commodore Plus/4 (ASSY NO. 310163): beep checks DONE 2026-11-30 (short plan, David's call)
+David's board looks stock (solder links J1 to J6 in position A). U4/U20/U21/U22/U27 etc. as in tools/plus4_board.py (schematic 310164).
+
+Pin-1 positions found (photos of the board with the cartridge port at the top; David confirmed TED pin 1 is the end nearest the CPU):
+- U1 TED and U2 CPU: pin 1 on the cartridge-side row. U1 pin 1 at the end nearest U2; U2 pin 1 at the end nearest U3. Pins 25-48 of U1 run on the ROM-side row from the modulator end back to the CPU end (pin 48 nearest the CPU).
+- ROMs U23-U26 (and the vertical chips U20, U21, U22, U27, the 4164s): notch at the cartridge-port end, so pin 1 at that end, pins 1..N/2 down the left-hand row. The PLA U19 is the exception: pin 1 at the end by the J4/J5/J6 solder-link block, pins 1-14 up the right-hand row (the row nearer the RAM). Counted that way, the U19 checks beeped.
+- U3 (6551): pin 1 at the end away from the CPU, cartridge-side row. U7 (7406): pin 1 at the right end on the R19 row.
+
+All of these gave G (continuity), board unpowered:
+- Clock: U1 pin 12 (phase 0) to U2 pin 1 and to U19 pin 8; U1 pin 10 (/RAS) to U19 pin 20 and to U11 pin 4; U1 pin 11 (/CAS) to U11 pin 15.
+- MUX: U1 pin 9 to U2 pin 23; U19 pin 27 to U2 pin 23.
+- Bus control: U1 pin 34 to U2 pin 2 (BA); U1 pin 35 to U2 pin 4 (AEC).
+- Reset: U2 pin 40 to U3 pin 4; U7 pin 12 to U2 pin 40.
+- ROM selects: U1 pin 5 to U20 pin 1; U1 pin 6 to U20 pin 15; U20 pin 4 to U23 pin 22 (BASIC); U20 pin 12 to U24 pin 22 (KERNAL); U20 pin 5 to U25 pin 22 (function low); U20 pin 11 to U26 pin 22 (function high).
+- Keyboard: U27 pin 19 to U19 pin 12 (/KEYPORT). Columns: U1 pins 15 to 22 to the chip-side leads of beads FB49 to FB56 (all eight). Rows: U27 pin 2 to the 4th contact from the top of the keyboard header (CN8 pin 15 if pin 1 is the bottom contact); U27 pin 9 to bead FB46. Header: bead FB46 to the bottom contact (CN8 pin 1); U1 pin 15 to the 2nd contact from the top (CN8 pin 17); U1 pin 22 to the 2nd contact from the bottom (CN8 pin 2); the 3rd contact from the bottom to U27 pin 10 (ground, CN8 pin 3).
+- Data bus: U1 pin 25 to U2 pin 38 (D0); U1 pin 32 to U2 pin 31 (D7); RAM data order: U11 pin 2 to U2 pin 38 (D0); U18 pin 2 to U2 pin 31 (D7).
+- Address bus: U1 pin 3 to U2 pin 6 (A0); U1 pin 36 to U2 pin 22 (A15).
+
+**Differences from the netlist / open items:**
+- **Bead numbers:** U27 pin 9 (ROW7) goes to bead **FB46**, not FB48 as in tools/plus4_board.py (the netlist numbers the row beads FB41 to FB48 in row order). The pin side of the net matches the header (FB46 on CN8 pin 1 = ROW7), so only the reference designators of the row beads differ. Not changed in the netlist yet.
+- **Y1 (crystal):** U1 pin 14 to a Y1 lead gave N when David tried it (CLKIN is U1.14, R7.1, Y1.1, Q2.2 in the netlist). The leads come out of the top of the can inside the shield and may have been hard to reach, or the netlist may be wrong at Y1. Not resolved; R7 and Q2 were not measured.
+- Not measured (short plan): FB41 to FB45 and FB47/FB48 bead positions, columns and rows 1 to 6 at the header, address bus bits 1 to 14, data bits 1 to 6, RAM chips U12 to U17, the ROM latch (U21/U22), the user port, joystick, serial, cassette, power and video connectors.
