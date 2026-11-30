@@ -129,5 +129,7 @@ All of these gave G (continuity), board unpowered:
 - **U7 bit order:** the schematic has the 74LS245's bits in order (pins 2 to 9 = D7 to D0, pins 11 to 18 = VD0 to VD7). The board has them scrambled as above (David: "U1 pin 37 goes to U7 pin 4", and so on). Fixed in tools/mc10_sch2c.py (U7_A): VD0 on pin 16 and VD1 on pin 14 were measured, VD2 to VD7 (pins 12, 11, 13, 15, 17, 18) follow from the 245's pairing (pin n opposite pin 20-n) and are not beeped. The change only reorders the bits consistently, so the buffer behaves the same.
 - The first R/!W check (U1 pin 38 to U13 pin 12) gave N: that was my mistake, the line goes through the inverter in U12 first (pin 38 to U12 pin 5, U12 pin 6 to U13 pin 12), both G.
 
+Layout tidied 2026-11-30 (placement only, no net changes): the resistors, C8, X101, U19, J4/J5 and U20 moved so no two parts overlap; U20 sits beside U12 (it is piggy-backed on it on the board).
+
 Not measured (David's call: short plan, to put the machine back together): the crystal and modulator (shield can), RAM data and address bits other than those listed, the decoder's other outputs, U18/U19, the rest of U5/U6/U8, VD2 to VD7 on U7, the cassette, expansion and video connectors.
 
