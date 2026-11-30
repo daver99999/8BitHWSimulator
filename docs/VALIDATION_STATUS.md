@@ -27,7 +27,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | not started |
 | 10 | Dragon 64 (issue 6) | Dragon schematics KiCad PCB | not started |
-| 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core + keyboard); ROM fixed to 24-pin 2364, U7 bit order fixed |
+| 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
 
 Routine for each: the clock path first, then the keyboard (diode order, connectors), then whatever a boot does not prove. Only boards David has in hand can be measured (ask).
 
@@ -121,6 +121,7 @@ All of these gave G (continuity), board unpowered:
 - Video: U11 pin 3 to U9 pin 9 (VD0); U11 pin 22 to U9 pin 8 (VA0); U6 pin 7 to U11 pin 22 (VA0 buffer); U13 pin 6 to U11 pin 33 (VDG clock).
 - Keyboard (complete): columns U14 pins 4, 6, 10, 12, 14 to J4 pins 2, 4, 5, 6, 7 (KB1 to KB5; J4 pin 3 is unused); shift U1 pin 9 to J4 pin 8; rows U1 pins 14 to 20 to J5 pins 2 to 8 (KR1 to KR7).
 - Video data bus buffer U7 (74LS245): CPU side measured, each U1 data pin to its U7 pin: D0 (U1 pin 37) to U7 pin 4, D1 (36) to pin 6, D2 (35) to pin 8, D3 (34) to pin 9, D4 (33) to pin 7, D5 (32) to pin 5, D6 (31) to pin 3, D7 (30) to pin 2. Video side: U7 pin 16 to U11 pin 3 (VD0) and U7 pin 14 to U11 pin 4 (VD1); U7 pin 1 to U12 pin 6 (orientation).
+- Short plan, last checks (all G): U8 pin 11 to U1 pin 35 (D2) and U8 pin 3 to U1 pin 34 (D3), so the mode latch's data bits are in the schematic's order; U2 pin 6 to U6 pin 6 (A0 to the video address buffer); U5 pin 14 to U1 pin 28 (A9); U10 pin 9 to U7 pin 16 (VD0 at the second RAM, which also supports the inferred VD0 on U7 pin 16).
 - Control: U1 pin 38 (R/!W) to U12 pin 5; U12 pin 6 to U13 pin 12 (inverted write; needed the probe pressed on the joint on the second try); U1 pin 6 to U12 pin 4 (/RESET); U1 pin 22 (A15) to U4 pin 3.
 
 **Differences from the netlist:**
@@ -128,5 +129,5 @@ All of these gave G (continuity), board unpowered:
 - **U7 bit order:** the schematic has the 74LS245's bits in order (pins 2 to 9 = D7 to D0, pins 11 to 18 = VD0 to VD7). The board has them scrambled as above (David: "U1 pin 37 goes to U7 pin 4", and so on). Fixed in tools/mc10_sch2c.py (U7_A): VD0 on pin 16 and VD1 on pin 14 were measured, VD2 to VD7 (pins 12, 11, 13, 15, 17, 18) follow from the 245's pairing (pin n opposite pin 20-n) and are not beeped. The change only reorders the bits consistently, so the buffer behaves the same.
 - The first R/!W check (U1 pin 38 to U13 pin 12) gave N: that was my mistake, the line goes through the inverter in U12 first (pin 38 to U12 pin 5, U12 pin 6 to U13 pin 12), both G.
 
-Not measured: the crystal and modulator (shield can), RAM data and address bits other than bit 0, the decoder's other outputs, U5/U7/U8/U18/U19, VD2 to VD7 on U7, the cassette, expansion and video connectors.
+Not measured (David's call: short plan, to put the machine back together): the crystal and modulator (shield can), RAM data and address bits other than those listed, the decoder's other outputs, U18/U19, the rest of U5/U6/U8, VD2 to VD7 on U7, the cassette, expansion and video connectors.
 
