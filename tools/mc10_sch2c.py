@@ -43,6 +43,11 @@ PATCH = {('U1', '25'): 'A12'}
 # 2026-11-30: A12 on pin 21, chip select on pin 20. Symbol pad -> real pin (the symbol's pads 1, 2, 26, 27, 28 are only supplies).
 U3_REMAP = {str(n): str(n - 2) for n in range(3, 26)}
 U3_REMAP.update({'26': '24', '28': '24', '27': None, '1': None, '2': None})
+# U7 (74LS245, the CPU data bus to the video RAM): the schematic has the bits in order (pins 2-9 = D7..D0, pins 11-18 = VD0..VD7);
+# the board (David, 2026-11-30) has them scrambled. CPU side measured from U1 pins 37..30 (D0..D7): D0 pin 4, D1 pin 6, D2 pin 8,
+# D3 pin 9, D4 pin 7, D5 pin 5, D6 pin 3, D7 pin 2. Video side: VD0 pin 16 and VD1 pin 14 measured; the others follow from the
+# 245's pairing (pin n of the A side is opposite pin 20-n).
+U7_A = {0: 4, 1: 6, 2: 8, 3: 9, 4: 7, 5: 5, 6: 3, 7: 2}
 PASSIVE = ('R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'RN1', 'C8')
 OTHER = ('X101', 'S1', 'J4', 'J5', 'E.')
 
@@ -113,6 +118,9 @@ def main():
             if part in take:
                 padnet[(part, pad)] = name
     padnet.update(PATCH)
+    for b in range(8):
+        padnet[('U7', str(U7_A[b]))] = 'D%d' % b
+        padnet[('U7', str(20 - U7_A[b]))] = 'VD%d' % b
     for (r, pad), nm in list(padnet.items()):
         if r == 'U3':
             del padnet[(r, pad)]
