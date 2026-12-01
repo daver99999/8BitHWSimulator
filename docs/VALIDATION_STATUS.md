@@ -28,7 +28,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM, clocks) |
 | 10 | Dragon 64 (issue 6 netlist; board is 48418/2 issue 2) | Dragon schematics KiCad PCB | beep checks done 2026-12-01 (short plan, 47 checks, no mismatch) |
 | 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
-| 12 | VTech Laser 200 (PAL; VZ200 twin), board "UPC" 700340, case serial V103340 | redrawn KiCad schematic of rweather/vz200-restoration (schematics/VZ200), traced by tools/apple2_sch2net.py | machine added 2026-12-01 (board data and src/vz200.c, tab VTech); NOT yet beep-checked |
+| 12 | VTech Laser 200 (PAL; VZ200 twin), board "UPC" 700340, case serial V103340 | redrawn KiCad schematic of rweather/vz200-restoration (schematics/VZ200), traced by tools/vz200_sch2net.py (a copy of the Apple tracer; the Apple one is untouched) | machine added 2026-12-01 (board data and src/vz200.c, tab VTech); NOT yet beep-checked |
 
 Routine for each: the clock path first, then the keyboard (diode order, connectors), then whatever a boot does not prove. Only boards David has in hand can be measured (ask).
 
@@ -198,7 +198,7 @@ Layout: chip places follow the repo's layout drawing (photos/VZ200-PCB.png, not 
 
 Machine model (src/vz200.c, tests/vz200/machine.sh): Z80 U4 at the crystal rate (Y900 level put on U13 pin 8 as the MTX does), the 6847 U15 (the MC-10's chip model: it makes its own addresses and /MS from the 74LS139 lets the CPU have the video RAM), video RAM U7, user RAM U102, ROMs U9 and U10 (2764 pin-out as the schematic draws them; the photos may show 24-pin 2364s: to be settled by the beep checks), the 74LS parts, the keyboard matrix at J903. R908-R918 (6K8, CPU address to the video RAM's DA bus) are series elements. Tested with a synthetic test program (not VTech's code; no ROM is shipped): fills the video RAM, writes the mode latch, reads the keyboard port into the user RAM; the 6847 draws the text, a held T reads FE and Q reads EF at $68FE, an open U14 pin 2 corrupts data bit 7, a removed U7 loses the screen.
 
-Found while tracing: the tracer put the keyboard connector J903 (rotated 270 and mirrored) on no net; apple2_sch2net.py now rotates then mirrors for the VZ200 capture (KiCad's order), which connects KR0-KR7 to J903 pins 3,2,1,4,5,8,7,6, KD0-KD5 to pins 10,12,14,11,13,9 and the power LED to pin 15. Only two-pin parts had their pin numbers swapped otherwise (no electrical difference).
+Found while tracing: the tracer put the keyboard connector J903 (rotated 270 and mirrored) on no net; tools/vz200_sch2net.py (a copy of the Apple tracer, which is unchanged) rotates then mirrors, as KiCad does, which connects KR0-KR7 to J903 pins 3,2,1,4,5,8,7,6, KD0-KD5 to pins 10,12,14,11,13,9 and the power LED to pin 15. Only two-pin parts had their pin numbers swapped otherwise (no electrical difference).
 
 Not modelled: the PAL encoder's 74LS123 U907 and TBA520 U908 (pins float), the analog parts, the RF modulator, the sound level, the cassette. The keyboard key letters are from memory of the VZ200 technical documentation and not checked; the 6847's fetch timing is the MC-10's and is not checked against this board's gated video clock (U904/U901 chain). The PAL frame rate is a guess (71592 cycles).
 

@@ -91,20 +91,14 @@ def load_sheet(path):
         sh.sheets.append(dict(name=prop(s, 'Sheetname') or prop(s, 'Sheet name'), file=prop(s, 'Sheetfile') or prop(s, 'Sheet file'), pins=pins))
     return sh
 
-ROT_THEN_MIRROR = False     # set for the VZ200 capture (see main)
-
 def pin_pos(sym, p):
     """absolute position of a lib pin (lib coordinates are Y up) for an instance with rotation and mirror"""
     x, y = p[6], p[7]
-    if not ROT_THEN_MIRROR:
-        if sym['mirror'] == 'x': y = -y
-        elif sym['mirror'] == 'y': x = -x
+    if sym['mirror'] == 'x': y = -y
+    elif sym['mirror'] == 'y': x = -x
     a = math.radians(sym['rot'])
     rx = x * math.cos(a) - y * math.sin(a)
     ry = x * math.sin(a) + y * math.cos(a)
-    if ROT_THEN_MIRROR:     # KiCad: the symbol is rotated, then mirrored about the sheet's axis (matters for a rotated 16-pin connector, not for 2-pin parts)
-        if sym['mirror'] == 'x': ry = -ry
-        elif sym['mirror'] == 'y': rx = -rx
     return (round(sym['x'] + rx, 3), round(sym['y'] - ry, 3))
 
 def key(pt): return (round(pt[0], 2), round(pt[1], 2))
@@ -148,11 +142,9 @@ FIXUPS_IIE = [('UF4.22', '~{RA9}'), ('UF4.20', '~{WNDW}'), ('UF8.2', 'MD2'), ('U
 
 def main():
     d = sys.argv[1]
-    global ROT_THEN_MIRROR
     topfile = 'AppleII+.kicad_sch'
     if d.endswith('.kicad_sch'):        # any KiCad 6+ project: the top sheet's file
         d, topfile = os.path.split(d)
-    ROT_THEN_MIRROR = topfile.startswith('VZ200')
     fixups = FIXUPS if topfile == 'AppleII+.kicad_sch' else FIXUPS_IIE if topfile.startswith('Apple IIe') else []
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apple2e-netlist-src', 'apple2e.net')
     top = load_sheet(os.path.join(d, topfile))
