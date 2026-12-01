@@ -11,7 +11,7 @@ Purpose: a pin-level 8-bit hardware simulator used to **troubleshoot real hardwa
 
 ## Validation record
 - `docs/VALIDATION_STATUS.md` is the record of what has been checked against real boards. Update it whenever a board is checked, then rebuild and send `Validation_status.pdf` (pandoc to HTML, then wkhtmltopdf).
-- David keeps a Claude Docs list, "Machines left to validate". Remove a machine's row when its checks are done, without asking, and fix the count in the intro.
+- The "Machines left to validate" Claude Docs list is retired (2026-12-01, nothing left on it). Do not update it; new machines are tracked in `docs/VALIDATION_STATUS.md`.
 
 ## Beep-check routine (board unpowered, meter in continuity mode)
 - One check at a time, one per message. Wait for G (beep) or N (no beep). Confirm an unclear reply.
