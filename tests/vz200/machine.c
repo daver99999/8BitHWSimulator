@@ -1,7 +1,7 @@
 /* Headless check of the Laser 200 board with a SYNTHETIC test program in the ROM (not VTech's code; the real ROMs are not shipped):
  * it fills the video RAM ($7000-$71FF) with codes, writes the mode latch ($6800), reads the keyboard port ($68FE) into the user RAM ($7800).
  *   tests/vz200/machine.sh [frames] [out.ppm]
- * Env: VZ_FAULT="U7:removed U12.1:open" (fault specs as in the other tests), VZ_KEY="A" holds a key. */
+ * Env: VZ_REAL=1 boots the real ROMs of roms/laser200 instead (run from the repo root). VZ_FAULT="U7:removed U12.1:open" (fault specs as in the other tests), VZ_KEY="A" holds a key. */
 #include "vz200.h"
 #include "board.h"
 #include "coco_chips.h"
@@ -24,10 +24,13 @@ static const uint8_t prog[] = {
 
 int main(int argc, char **argv) {
     int frames = argc > 1 ? atoi(argv[1]) : 10;
-    mkdir("/tmp/vzt", 0777); mkdir("/tmp/vzt/roms", 0777); mkdir("/tmp/vzt/roms/vz200", 0777);
+    if (!getenv("VZ_REAL")) {
+    mkdir("/tmp/vzt", 0777); mkdir("/tmp/vzt/roms", 0777); mkdir("/tmp/vzt/roms/laser200", 0777);
     uint8_t rom[16384]; memset(rom, 0xFF, sizeof(rom)); memcpy(rom, prog, sizeof(prog));
-    FILE *f = fopen("/tmp/vzt/roms/vz200/vz200.rom", "wb"); fwrite(rom, 1, sizeof(rom), f); fclose(f);
+    FILE *f = fopen("/tmp/vzt/roms/laser200/vtechv12U9.bin", "wb"); fwrite(rom, 1, 8192, f); fclose(f);
+    f = fopen("/tmp/vzt/roms/laser200/vtechv12u10.bin", "wb"); fwrite(rom + 8192, 1, 8192, f); fclose(f);
     if (chdir("/tmp/vzt")) return 1;
+    }
     board_t *b = board_create(&machine_vz200);
     board_power_on(b);
     const char *fault = getenv("VZ_FAULT"), *key = getenv("VZ_KEY");
@@ -35,7 +38,13 @@ int main(int argc, char **argv) {
     if (key) b->m->key_down(b, key[0]);
     char buf[200];
     printf("status: %s\n", b->m->cpu_status(b));
+    const char *type = getenv("VZ_TYPE");      /* typed from frame 100, a key every 6 frames, "\n" = RETURN */
     for (int i = 0; i < frames; i++) {
+        if (type && i >= 100) {
+            int n = (i - 100) / 6, ph = (i - 100) % 6, len = (int)strlen(type);
+            if (n >= 1 && n <= len && ph == 0) { int c = type[n - 1] == '\n' ? 13 : type[n - 1]; b->m->key_up(b, b->m->host_char(c)); }
+            if (n < len && ph == 0) { int c = type[n] == '\n' ? 13 : type[n]; b->m->key_down(b, b->m->host_char(c)); }
+        }
         b->m->run(b, VZ_CYCLES_PER_FRAME);
         b->m->frame_update(b, 20000);
         if (i == frames - 1 || frames <= 5) { b->m->cpu_regs(b, buf, sizeof(buf)); printf("frame %d: %s\n", i + 1, buf); }

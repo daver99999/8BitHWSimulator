@@ -91,26 +91,26 @@ static const part_type_t PT_VZ_21 = { "74LS21",
     "1A:T 1B:T NC:m 1C:T 1D:T 1Y:O GND:P 2Y:O 2A:T 2B:T NC:m 2C:T 2D:T VCC:P", ls21_eval, 0, 0, 0, TECH_TTL };
 
 /* ------------------------------------------------------------------------ */
-/* ROMs U9 and U10: 8K, 2764 pin-out, /CE pin 20 (from the 74LS139), /OE pin 22 (/RD). The schematic draws 2764s; the board may carry 2364s    */
-/* ------------------------------------------------------------------------ */
+/* ROMs U9 and U10: 8K 2364 mask ROMs (24 pins: the photo; the board is laid out for 28-pin 2764s and VTech remapped it with bodge wires).
+ * /CE pin 20 (from the 74LS139: /ROM0 for U9, /ROM1 for U10); no output enable pin, so the chip drives the bus whenever it is selected. */
 
-static const int rom_addr_pins[13] = { 10, 9, 8, 7, 6, 5, 4, 3, 25, 24, 21, 23, 2 };
-static const int rom_data_pins[8] = { 11, 12, 13, 15, 16, 17, 18, 19 };
+static const int rom_addr_pins[13] = { 8, 7, 6, 5, 4, 3, 2, 1, 23, 22, 19, 18, 21 };       /* A0..A12 */
+static const int rom_data_pins[8] = { 9, 10, 11, 13, 14, 15, 16, 17 };
 static void rom_eval_n(sim_t *s, part_t *p, const uint8_t *data) {
-    bool selected = !pin_in(s, p, 20) && !pin_in(s, p, 22);
+    bool selected = !pin_in(s, p, 20);
     unsigned a = selected ? part_read_bus(s, p, rom_addr_pins, 13) : 0;
     part_drive_bus(s, p, rom_data_pins, 8, data ? data[a] : 0xFF, selected);
 }
 static void rom0_eval(sim_t *s, part_t *p) { rom_eval_n(s, p, VZ(p->user)->rom); }
 static void rom1_eval(sim_t *s, part_t *p) { rom_eval_n(s, p, VZ(p->user)->rom + 8192); }
-#define VZ_ROM_PINS "VPP:m A12:M A7:M A6:M A5:M A4:M A3:M A2:M A1:M A0:M D0:O D1:O D2:O GND:P D3:O D4:O D5:O D6:O " \
-                    "D7:O /CE:M A10:M /OE:M A11:M A9:M A8:M NC:m /PGM:m VCC:P"
-static const part_type_t PT_VZ_ROM0 = { "2764 ROM", VZ_ROM_PINS, rom0_eval, 0, 0, 0, TECH_NMOS };
-static const part_type_t PT_VZ_ROM1 = { "2764 ROM", VZ_ROM_PINS, rom1_eval, 0, 0, 0, TECH_NMOS };
+#define VZ_ROM_PINS "A7:M A6:M A5:M A4:M A3:M A2:M A1:M A0:M D0:O D1:O D2:O GND:P D3:O D4:O D5:O D6:O D7:O " \
+                    "A11:M A10:M /CE:M A12:M A9:M A8:M VCC:P"
+static const part_type_t PT_VZ_ROM0 = { "2364 ROM", VZ_ROM_PINS, rom0_eval, 0, 0, 0, TECH_NMOS };
+static const part_type_t PT_VZ_ROM1 = { "2364 ROM", VZ_ROM_PINS, rom1_eval, 0, 0, 0, TECH_NMOS };
 
-/* ROMs: roms/vz200/vz200.rom (16384 bytes) or u9.rom + u10.rom (8192 bytes each); not shipped: they are VTech's */
+/* ROMs: roms/laser200/vtechv12U9.bin (U9, 8192 bytes) and vtechv12u10.bin (U10, 8192 bytes), VTech's V1.2 BASIC; not shipped */
 static bool vz_load(const char *name, uint8_t *dst, size_t n) {
-    static const char *const dirs[] = { "roms/vz200", "roms", "." };
+    static const char *const dirs[] = { "roms/laser200", "roms", "." };
     for (size_t d = 0; d < sizeof(dirs) / sizeof(dirs[0]); d++) {
         char path[1024];
         snprintf(path, sizeof(path), "%s/%s", dirs[d], name);
@@ -126,7 +126,7 @@ static bool vz_load(const char *name, uint8_t *dst, size_t n) {
 static void vz_find_roms(board_t *b) {
     vz200_t *z = VZ(b);
     memset(z->rom, 0xFF, sizeof(z->rom));
-    z->rom_ok = vz_load("vz200.rom", z->rom, 16384) || (vz_load("u9.rom", z->rom, 8192) && vz_load("u10.rom", z->rom + 8192, 8192));
+    z->rom_ok = vz_load("vtechv12U9.bin", z->rom, 8192) && vz_load("vtechv12u10.bin", z->rom + 8192, 8192);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -354,7 +354,7 @@ static void vz_destroy(board_t *b) { (void)b; }
 static const char *vz_cpu_status(board_t *b) {
     const vz200_t *z = VZ(b);
     if (b->sim.parts[z->p_cpu].dead) return "dead";
-    if (!z->rom_ok) return "no ROM (put vz200.rom, 16384 bytes, or u9.rom and u10.rom, 8192 bytes each, in roms/vz200)";
+    if (!z->rom_ok) return "no ROM (put vtechv12U9.bin and vtechv12u10.bin, 8192 bytes each, in roms/laser200)";
     return z->in_reset ? "in reset" : "running";
 }
 static void vz_cpu_regs(board_t *b, char *buf, int len) {

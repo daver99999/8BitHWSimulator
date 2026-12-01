@@ -51,10 +51,24 @@ def dip(names, x0, y0, orient):
 
 def sortkey(ref): return base.sortkey(ref)
 
+def ref_pin_map(m, ref, table):
+    """a net member 'U9.20' of the part REF moved to the chip's own pin (None: a footprint hole the chip does not use)"""
+    r, pin = m.rsplit('.', 1)
+    if r != ref: return m
+    return '%s.%d' % (r, table[int(pin)]) if int(pin) in table else None
+
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', 'src')
     chips, nets = base.read(os.path.join(here, 'vz200-netlist-src', 'vz200.net'))
     for r in NOT_FITTED: chips.pop(r, None)
+    # U9 and U10: the schematic draws 28-pin 2764 footprints; the board carries 24-pin 2364 mask ROMs (photo) in footprint rows 3-26, remapped by bodge wires on the
+    # back (rweather/vz200-restoration README, table of the 2364 pins). Chip pin = footprint pin - 2, except the crossed ones; /RD (footprint 22) does not reach the chip.
+    ROMPIN = {**{fp: fp - 2 for fp in range(3, 20)}, 23: 18, 21: 19, 20: 20, 2: 21, 24: 22, 25: 23, 28: 24}
+    for ref in ('U9', 'U10'):
+        typ, val, n = chips[ref]
+        chips[ref] = (typ, '2364', 24)
+        for name in nets:
+            nets[name] = [m for m in (ref_pin_map(m, ref, ROMPIN) for m in nets[name]) if m]
     padnet, pinsof = {}, {}
     for name, members in nets.items():
         name = RENAME.get(name, name)
