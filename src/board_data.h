@@ -38,6 +38,7 @@ extern const board_data_t bd_pet4032;   /* pet4032_board_data.c (8032080-03, 40 
 extern const board_data_t bd_apple2e;   /* apple2e_board_data.c (Apple IIe 820-0064-B) */
 extern const board_data_t bd_coco2;   /* coco2_board_data.c (Color Computer 2, 26-3134B/3136B) */
 extern const board_data_t bd_dragon64;   /* dragon64_board_data.c (Dragon 64 issue 6) */
+extern const board_data_t bd_vz200;   /* vz200_board_data.c (VTech Laser 200 / VZ200, from the redrawn KiCad schematic) */
 extern const board_data_t bd_atari800;   /* atari800_board_data.c (Atari 800 CO14175 Rev A, typed from the Field Service Manual) */
 extern const board_data_t bd_mtx500;     /* mtx500_board_data.c (Memotech MTX500 4000-04, from the service manual schematic) */
 extern const board_data_t bd_cpc464;     /* cpc464_board_data.c (Amstrad CPC 464 Z70100, from the circuit diagram, checked by continuity) */

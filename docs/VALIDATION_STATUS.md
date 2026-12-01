@@ -28,6 +28,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM, clocks) |
 | 10 | Dragon 64 (issue 6 netlist; board is 48418/2 issue 2) | Dragon schematics KiCad PCB | beep checks done 2026-12-01 (short plan, 47 checks, no mismatch) |
 | 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
+| 12 | VTech Laser 200 (PAL; VZ200 twin), board "UPC" 700340, case serial V103340 | redrawn KiCad schematic of rweather/vz200-restoration (schematics/VZ200), traced by tools/apple2_sch2net.py | board data generated 2026-12-01, NOT yet beep-checked; machine model (vz200.c) not written yet |
 
 Routine for each: the clock path first, then the keyboard (diode order, connectors), then whatever a boot does not prove. Only boards David has in hand can be measured (ask).
 
@@ -187,3 +188,12 @@ Layout checked against the photos 2026-12-01 (src/dragon64_board_data.c): the ar
 
 ## #7 Commodore 128: beep checks skipped 2026-12-01
 David decided not to beep-check the C128, because the rev 7A schematic is clean. The netlist is from the schematic and the placement is from the Open128 KiCad layout, so nothing on this machine has been measured against a real board (a full pass would be about 400 checks, a short plan about 60). Layout from photos of a real board is still open if he wants it.
+
+## #12 VTech Laser 200 (PAL): board data built 2026-12-01, no measurements yet
+Source: rweather/vz200-restoration, schematics/VZ200 (KiCad, hierarchical sheets; the repo's VZ200.kicad_pcb is an empty stub, so there is no PCB netlist). Traced by `tools/apple2_sch2net.py` into `tools/vz200-netlist-src/vz200.net` (194 parts, 242 nets), turned into `src/vz200_board_data.c` (bd_vz200) by `tools/vz200_netlist2c.py`.
+
+Fitted on David's board (from the photos): NEC D780C-1 Z80 (U4), MC6847P (U15), HM6116P-4 video RAM (U7), TMM2016P-2 user RAM (U102 of the schematic; the 6K daughter board's U101, U103 and U104 are left off), two 2364 mask ROMs (U9, U10), 74LS244 (U12, keyboard), 74LS245 (U14, video data), 74LS04 (U13), 74LS174 (U1), 74LS32 (U2), 74LS139 (U3), and on the PAL encoder side 74LS393, 74LS21, 74LS86, 74LS123, two 74LS390 and a 74LS00, with the TBA520 on the modulator board.
+
+Layout: chip places follow the repo's layout drawing (photos/VZ200-PCB.png, not to scale), the other parts are in rows below; no overlaps. Chip orientation is a first guess from that drawing and must be settled from David's photos during the beep checks. The unfitted-part choice (single TMM2016) is from the photos only.
+
+Not done: the machine model (Z80, 6847, ROM and RAM wiring into the simulator, registration in main.c, ui.c and the Makefile), the parts table, and the ROMs (not shipped). No beep checks yet.
