@@ -25,7 +25,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | core beep checks DONE 2026-11-29 (40 checks, no mismatch); see the C16 section below |
 | 6 | Commodore Plus/4 | schematic 310164 | core beep checks DONE 2026-11-30 (short plan, 38 checks); one open item (Y1) and one bead-number difference, see the Plus/4 section below |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
-| 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM/video sample) |
+| 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM, clocks) |
 | 10 | Dragon 64 (issue 6) | Dragon schematics KiCad PCB | not started |
 | 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
 
@@ -147,10 +147,11 @@ All of these gave G (continuity), board unpowered:
 - RAM: IC2 pin 28 to IC14 pin 5 (MA0); IC2 pin 10 to IC14 pin 3 (/WE).
 - Video: IC3 pin 22 to IC2 pin 8 (DA0); IC3 pin 8 to IC14 pin 2 (data bit 0); IC3 pin 38 to IC2 pin 9 (/HS).
 - Crystal: the TC1 trimmer leg furthest from its silkscreen label to IC2 pin 5 (oscillator input) and the other leg to IC2 pin 20 (ground).
+- Second round (all G): the write line, pin 3 of each of IC15, IC17, IC16, IC19, IC18, IC20 and IC21, to IC14 pin 3 (all eight RAM chips on /WE). ROM chip enable: IC8 pin 20 beeps to the lead of R32 nearest IC1, so J5 is bridged between its pins 1 and 2 as the simulator assumes. ROM pin 27: IC8 pin 27 beeps to the lead of R20 nearest IC1 (its pull-up). Clocks: IC2 pin 14 to IC1 pin 34 reads 105 ohm (R11, 100 ohm) and IC2 pin 13 to IC1 pin 35 reads 99.5 ohm (R12, 100 ohm); CN1 pin 7 (Q) to IC1 pin 35 beeps.
 
 **Differences from the netlist / simulator:**
 - The keyboard connector's pin labels in src/coco2.c said 3=PA2 ... 8=NC; the netlist and the measurements say CN2 pin 3 is unconnected and pins 4 to 8 are PA2 to PA6 (PA0/PA1 on pins 1 and 2). Fixed the label table (the simulator's keyboard uses the IC5 pins directly, so behaviour did not change).
 - Nothing else differed. The ROM J4 setting (grounded OE) matches the simulator.
 
-Not measured (short plan): the crystal X1 legs, R11 and R12 (100 ohm, in the E/Q path from the SAM), the ROM chip enable and J5, IC22 (not fitted), RAM IC15 to IC21, the joystick, serial and cassette interface chips IC6 and IC7, the rest of the keyboard and cartridge pins, the video output and RF modulator, and the power section.
+Not measured: the crystal X1 legs, IC22 (not fitted), the joystick, serial and cassette interface chips IC6 and IC7, the rest of the keyboard and cartridge pins, the video output and RF modulator, and the power section.
 
