@@ -24,7 +24,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 4 | VIC-20 early board 324001 | schematic sheets a and c, from the 250403 netlist | CLOSED 2026-11-29 by David: clock path and keyboard measured; UC3 pins 9/12 and UE10 pin 3 unresolved (see below) |
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | core beep checks DONE 2026-11-29 (40 checks, no mismatch); see the C16 section below |
 | 6 | Commodore Plus/4 | schematic 310164 | core beep checks DONE 2026-11-30 (short plan, 38 checks); one open item (Y1) and one bead-number difference, see the Plus/4 section below |
-| 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
+| 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | beep checks skipped 2026-12-01 by David's decision (clean schematic); not measured against a real board |
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM, clocks) |
 | 10 | Dragon 64 (issue 6 netlist; board is 48418/2 issue 2) | Dragon schematics KiCad PCB | beep checks done 2026-12-01 (short plan, 47 checks, no mismatch) |
 | 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
@@ -184,3 +184,6 @@ All G, board unpowered:
 Not measured: the other data, address and control lines of the CPU, SAM, PIAs, 6847 and EPROMs; the other six DRAMs; the SAM's other outputs and the 6847's other pins; the rest of the keyboard header, joystick, printer, cassette and serial connectors (PL2, PL3, PL4, PL5, PL8); the cartridge connector's even row and other odd pins; the power and RF sections; the 6551 crystal XL1; IC1, IC25, IC24 and the other glue chips.
 
 Layout checked against the photos 2026-12-01 (src/dragon64_board_data.c): the arrangement already matched (EPROMs, CPU and SAM down the right, PL7 on the right edge, DRAM and glue in four columns, 6847 and 6551 on the left of the middle). Changed with tools/dragon_relayout.py (placement only, nets untouched; the KiCad project the data came from is issue 6 and this board is issue 2): the two PIAs (IC8 beside the 6847, IC5 beside the 6551) are stacked in one column as on the board, the 4529 (IC6) and 4069 (IC7) took their old places, C18 and C19 moved out of the PIA's way, and the unfitted alternate oscillator XL4 and crystal XL5 were moved clear of XL3 and XL1. No overlaps remain among the 249 parts.
+
+## #7 Commodore 128: beep checks skipped 2026-12-01
+David decided not to beep-check the C128, because the rev 7A schematic is clean. The netlist is from the schematic and the placement is from the Open128 KiCad layout, so nothing on this machine has been measured against a real board (a full pass would be about 400 checks, a short plan about 60). Layout from photos of a real board is still open if he wants it.
