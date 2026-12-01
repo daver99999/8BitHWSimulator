@@ -17,7 +17,7 @@ static const part_def_t cc2_part_defs[] = {
 };
 
 static const conn_def_t cc2_conn_defs[] = {
-    { "CN2", "KEYBOARD", "1=PA0 2=PA1 3=PA2 4=PA3 5=PA4 6=PA5 7=PA6 8=NC 9=PB0 10=PB1 11=PB2 12=PB3 13=PB4 14=PB5 15=PB6 16=PB7" },
+    { "CN2", "KEYBOARD", "1=PA0 2=PA1 3=NC 4=PA2 5=PA3 6=PA4 7=PA5 8=PA6 9=PB0 10=PB1 11=PB2 12=PB3 13=PB4 14=PB5 15=PB6 16=PB7" },
 };
 
 static int cc2_rail_of(const char *name) {

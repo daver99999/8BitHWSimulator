@@ -25,7 +25,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 5 | Commodore 16 ASSY 250443 | schematic 251788 (PCB 251789) | core beep checks DONE 2026-11-29 (40 checks, no mismatch); see the C16 section below |
 | 6 | Commodore Plus/4 | schematic 310164 | core beep checks DONE 2026-11-30 (short plan, 38 checks); one open item (Y1) and one bead-number difference, see the Plus/4 section below |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
-| 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | not started |
+| 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM/video sample) |
 | 10 | Dragon 64 (issue 6) | Dragon schematics KiCad PCB | not started |
 | 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
 
@@ -132,4 +132,25 @@ All of these gave G (continuity), board unpowered:
 Layout tidied 2026-11-30 (placement only, no net changes): the resistors, C8, X101, U19, J4/J5 and U20 moved so no two parts overlap; U20 sits beside U12 (it is piggy-backed on it on the board).
 
 Not measured (David's call: short plan, to put the machine back together): the crystal and modulator (shield can), RAM data and address bits other than those listed, the decoder's other outputs, U18/U19, the rest of U5/U6/U8, VD2 to VD7 on U7, the cassette, expansion and video connectors.
+
+## #9 Tandy Color Computer 2 (board number 2026 1058, 26-3127B items on the silkscreen): beep checks DONE 2026-12-01 (short plan)
+IC references on the board match the netlist (IC1 6809E, IC2 SAM 74LS785, IC3 video chip XC80652P, IC4 6821 PIA, IC5 SC67331P PIA, IC8 ROM RP2D129, IC12 74LS138, IC14 to IC21 4164 RAM; IC22 and IC10/IC11 sockets are empty). The KiCad layout orientation matches the board (the overview photo is the netlist turned 90 degrees clockwise).
+
+Pin 1 positions (silkscreen numbers on the board; David: pin 1 of IC1 is at the end by the resistors R16/R17/R18/R20/R32 and FB5, not by the QCLK/ECLK test points): IC1, IC3, IC4, IC5, IC6, IC7 and the 16-pin chips have pin 1 at the end nearest the vertical connector CN2 or the joystick jacks side (the right end of the row marked 20, 10, 1 in the overview photo), pins 21 to 40 on the row facing the ROM. The SAM IC2 is the other way round: pin 1 at the end away from R30/R31/FB4, pin 20 beside R30/R31/FB4. ROM IC8: pin 1 at the end beside C4/FB3, pin 14 beside the J2 to J5 jumpers, pins 15 to 28 on the row facing IC1 (pin 28 beside C4).
+
+All of these gave G (continuity), board unpowered:
+- Clock/bus: IC1 pin 34 (E) to IC4 pin 25 and IC5 pin 25; IC1 pin 37 (/RESET) to IC4 pin 34; IC1 pin 32 (R/W) to IC2 pin 15; IC1 pin 8 (A0) to IC2 pin 16; IC1 pin 31 (D0) to IC4 pin 33.
+- Decoder: IC2 pin 27 to IC12 pin 1; IC12 pin 10 to IC4 pin 23.
+- ROM: IC8 pin 10 to IC1 pin 8 (A0). Jumpers (the simulator treats J1, J3, J4, J5 as bridged between pins 1 and 2 and J2 between pins 2 and 3, and the board agrees for the four measured): J4: IC8 pin 22 (OE) to IC8 pin 14 (ground) is G and to IC12 pin 13 is N, so J4 is bridged 1-2 (OE tied to ground); J1: IC1 pin 21 (A13) to IC8 pin 26; J3: IC1 pin 19 (A11) to IC8 pin 23; J2: IC1 pin 20 (A12) to IC8 pin 2.
+- Keyboard connector CN2 (pin 1 at the end nearest IC6): CN2 pin 4 to IC5 pin 4; CN2 pin 8 to IC5 pin 8; CN2 pin 16 to IC5 pin 17.
+- Cartridge connector: CN1 pin 19 to IC1 pin 8 (A0).
+- RAM: IC2 pin 28 to IC14 pin 5 (MA0); IC2 pin 10 to IC14 pin 3 (/WE).
+- Video: IC3 pin 22 to IC2 pin 8 (DA0); IC3 pin 8 to IC14 pin 2 (data bit 0); IC3 pin 38 to IC2 pin 9 (/HS).
+- Crystal: the TC1 trimmer leg furthest from its silkscreen label to IC2 pin 5 (oscillator input) and the other leg to IC2 pin 20 (ground).
+
+**Differences from the netlist / simulator:**
+- The keyboard connector's pin labels in src/coco2.c said 3=PA2 ... 8=NC; the netlist and the measurements say CN2 pin 3 is unconnected and pins 4 to 8 are PA2 to PA6 (PA0/PA1 on pins 1 and 2). Fixed the label table (the simulator's keyboard uses the IC5 pins directly, so behaviour did not change).
+- Nothing else differed. The ROM J4 setting (grounded OE) matches the simulator.
+
+Not measured (short plan): the crystal X1 legs, R11 and R12 (100 ohm, in the E/Q path from the SAM), the ROM chip enable and J5, IC22 (not fitted), RAM IC15 to IC21, the joystick, serial and cassette interface chips IC6 and IC7, the rest of the keyboard and cartridge pins, the video output and RF modulator, and the power section.
 
