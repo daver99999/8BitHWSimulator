@@ -414,6 +414,7 @@ typedef struct {
     int32_t cache_dd, cache_d;
     uint8_t clk, took;                  /* the plain 6847: the CLK pin's level, the sample of this cycle is taken */
     const uint8_t *sync;                /* the plain 6847: the SAM's step of the cycle (see vdg47_commit) */
+    uint8_t flip;                       /* set by the machine: alphanumeric dots drawn the other way round (the Laser 200, see vz200.c) */
     uint8_t lcount, lpr;                /* the MC-10's 6847 (it makes its own addresses): the line of the row, lines in a row */
     uint16_t abase, addr;               /* the start of the row, the address on DA0..DA11 */
     int32_t cache_da;
@@ -459,7 +460,7 @@ static void vdg_draw_line(vdg_t *v, int line) {
                 }
             } else {
                 uint8_t m = vdg_font[(ch & 0x3F) * 12 + cy];
-                if (ch & 0x40) m = (uint8_t)~m;
+                if (((ch & 0x40) != 0) != (v->flip != 0)) m = (uint8_t)~m;
                 for (int b = 7; b >= 0; b--) *o++ = (m >> b) & 1 ? fg : bg;
             }
         }
@@ -550,8 +551,10 @@ static void vdg_reset(sim_t *s, part_t *p) {
     (void)s;
     vdg_t *v = p->state;
     const uint8_t *sync = v->sync;          /* set by the machine at its creation */
+    uint8_t flip = v->flip;
     memset(v, 0, sizeof(*v));
     v->sync = sync;
+    v->flip = flip;
     for (int i = 0; i < COCO_FB_W * COCO_FB_H; i++) v->fb[i] = 0xFF000000u;
 }
 
@@ -735,6 +738,8 @@ const part_type_t PT_6847_MC10 = { "MC6847",
     "DA12:O DA0:O DA1:O DA2:O DA3:O DA4:O GM2:m Y:A GM1:m GM0:m INT/EXT:m INV:m CLK:M A/S:m A/G:m /RP:m /FS:O /HS:O "
     "CSS:m DD7:M",
     vdg10_eval, vdg10_commit, vdg_reset, sizeof(vdg_t), TECH_NMOS };
+
+void coco_vdg_flip_text(sim_t *s, int vdg, int flip) { vdg_t *v = s->parts[vdg].state; v->flip = (uint8_t)flip; }
 
 void coco_vdg_sync(sim_t *s, int vdg, int sam) {
     vdg_t *v = s->parts[vdg].state;

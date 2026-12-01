@@ -7,6 +7,7 @@ extern const part_type_t PT_XTAL_COCO, PT_6809E, PT_SAM, PT_6847T1, PT_SAM6883, 
 
 /* The Dragon: tell the 6847 which SAM times its video cycles (vdg, sam are part numbers). */
 void coco_vdg_sync(sim_t *s, int vdg, int sam);
+void coco_vdg_flip_text(sim_t *s, int vdg, int flip);   /* draw the alphanumeric dots the other way round (the Laser 200) */
 
 /* The CPU core of a MC6809E part (registers, for the monitor and for tests). */
 const m6809_t *coco_cpu_core(sim_t *s, int part);

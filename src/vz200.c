@@ -230,6 +230,10 @@ static void vz_create(board_t *b) {
     sim_t *s = &b->sim;
     z->p_cpu = sim_find_part(s, "U4");
     z->p_vdg = sim_find_part(s, "U15");
+    /* The schematic ties the 6847's INV pin straight to data bit 6, as the MC-10 has it, and the ROM writes plain codes (bit 6 clear, e.g. space = $20).
+     * David's real Laser 200 shows black letters on green, which the 6847 draws for INV high, so the dots are drawn the other way round here.
+     * Why the board does it is not known: U15 pin 32 to U7 pin 16 has to be checked (see docs/VALIDATION_STATUS.md). */
+    coco_vdg_flip_text(&b->sim, z->p_vdg, 1);
     z->p_osc = sim_find_part(s, "U13");
     z->p_rom[0] = sim_find_part(s, "U9");
     z->p_rom[1] = sim_find_part(s, "U10");
