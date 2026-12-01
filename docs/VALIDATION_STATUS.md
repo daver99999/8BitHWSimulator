@@ -1,4 +1,4 @@
-# Validation status and standing rules (updated 2026-11-28)
+# Validation status and standing rules (updated 2026-12-01)
 
 Purpose of the project: troubleshoot real hardware. Netlists must be faithful and faulty-hardware behaviour must be believable. Loading programs is NOT a goal unless David says so.
 
@@ -26,7 +26,7 @@ Purpose of the project: troubleshoot real hardware. Netlists must be faithful an
 | 6 | Commodore Plus/4 | schematic 310164 | core beep checks DONE 2026-11-30 (short plan, 38 checks); one open item (Y1) and one bead-number difference, see the Plus/4 section below |
 | 7 | Commodore 128 | schematic 310378 rev 7A, placement from Open128 KiCad | not started |
 | 9 | Color Computer 2 (26-3134B/3136B) | coco_motherboards KiCad PCB | beep checks done 2026-12-01 (core, ROM jumpers, keyboard, RAM, clocks) |
-| 10 | Dragon 64 (issue 6) | Dragon schematics KiCad PCB | not started |
+| 10 | Dragon 64 (issue 6 netlist; board is 48418/2 issue 2) | Dragon schematics KiCad PCB | beep checks done 2026-12-01 (short plan, 47 checks, no mismatch) |
 | 11 | MC-10 | Eagle schematic (tools/mc10_sch2c.py) | beep checks done 2026-11-30 (core, keyboard, short plan); ROM fixed to 24-pin 2364, U7 bit order fixed |
 
 Routine for each: the clock path first, then the keyboard (diode order, connectors), then whatever a boot does not prove. Only boards David has in hand can be measured (ask).
@@ -155,3 +155,30 @@ All of these gave G (continuity), board unpowered:
 
 Not measured: the crystal X1 legs, IC22 (not fitted), the joystick, serial and cassette interface chips IC6 and IC7, the rest of the keyboard and cartridge pins, the video output and RF modulator, and the power section.
 
+
+## #10 Dragon 64 (Dragon Data board P/N 48418/2, ISSUE 2): beep checks DONE 2026-12-01 (short plan, 47 checks, all G)
+The netlist is the KiCad "issue 6" project; David's board is an earlier issue whose silkscreen numbers differ. Chips were matched by function and by continuity.
+
+Pin 1 positions (David's photos, board held with the cartridge slot nearest, heatsink on the right; also described in the photos rotated 90 degrees counter-clockwise, which equals the netlist frame): the chip printing is upside down in the photos and pin 1 is at the end toward the power supply on the row farthest from the cartridge slot; in the rotated view pin 1 is top left of every chip (40-pin chips: pins 1 to 20 down the left, 21 to 40 up the right). EPROM notches are on the same end. PL1 (keyboard) pin 1 is the end nearest the blue printer connector. PL7 pin 1 is the top end in the rotated view, and David could reach only the odd row (CPU side).
+
+Silkscreen to netlist references: SAM 74LS783 IC15 = IC39; 6809E IC19 = IC38; 6847 IC12 = IC10; 6551 IC23 = IC11; keyboard PIA IC26 = IC5 (PL1 pin 1 reaches IC26 pin 2); second PIA IC35 = IC8; left EPROM (handwritten IC18) = IC34 (chip select from the 74LS00 IC11 pin 8); right EPROM (IC17) = IC37 (chip select from IC11 pin 3); 74LS138 IC33 = IC40; 74LS273 IC13 = IC20; 14069 IC9 = IC7; CD4050 IC34 = IC4; LM393 IC29 = IC2; DRAMs IC5 and IC8 sampled (netlist IC15 .. IC33 not matched one to one). The printed XL2 14.31818 crystal is the netlist's XL3.
+
+All G, board unpowered:
+- 6809E (IC19) to SAM (IC15): E (34 to 14), Q (35 to 13), R/W (32 to 15), A0 (8 to 16).
+- Reset: IC19 pin 37 to the 6551 pin 4 and to PL7 pin 5.
+- 6809E to 6551 (IC23): D0 to D7 (all eight, pins 31 to 24 to 18 to 25), A0, A1, A2 (pins 8, 9, 10 to 13, 14, 2), E (34 to 27), R/W (32 to 28), IRQ (3 to 26). D0 first read N on the wrong pin, then G.
+- EPROMs: A12 (IC19 pin 20) to pin 2 of both; chip selects from IC11 (pin 8 to the left EPROM pin 20, pin 3 to the right EPROM pin 20); D0 (IC19 pin 31) to the left EPROM pin 11; D7 (IC19 pin 24) to the right EPROM pin 19; A13 (IC19 pin 21) to the right EPROM pin 26.
+- PIAs: D0 (IC19 pin 31) to IC26 pin 33 and IC35 pin 33; A0 to IC26 pin 36; A1 to IC35 pin 35; E to IC35 pin 25; R/W to IC26 pin 21; chip selects IC33 pin 11 to IC26 pin 23 and pin 10 to IC35 pin 23.
+- Keyboard: PL1 pin 1 to IC26 pin 2 (first tried on IC35: N); PL1 pin 16 to IC26 pin 17; PL1 pin 8 to IC26 pin 8.
+- Video: IC12 pin 39 (CSS) to IC35 pin 13; IC13 pin 12 to IC12 pin 3 (DD0).
+- RAM: SAM pin 28 (Z0) to IC8 pin 5; SAM pin 35 (Z7) to IC5 pin 9.
+- Cartridge PL7 (odd row): pin 5 to IC19 pin 37 (reset); pin 11 to pin 30 (D1); pin 39 to pin 23 (A15).
+- Serial: 6551 pin 10 (TXD) to IC9 pin 5 (14069).
+- Sound/joystick: IC35 pin 4 (DAC0) to IC34 pin 14 (4050); IC26 pin 9 (JCMP) to IC29 pin 7 (LM393).
+
+**Differences from the netlist:**
+- Silkscreen reference numbers differ (table above); no wiring difference was found.
+- The 14.31818 MHz crystal (XL3 in the netlist, labelled 14.218 MHz in the KiCad project, XL2 on the board) is an NTSC value; tools/kicad_pcb2c.py now overrides the label (VALUE_FIX) and src/dragon64_board_data.c has the same change. Timing in the simulator does not depend on the frequency.
+- The netlist's XL2 (4.43 MHz) is not on David's board, and the 14.31818 crystal is as above.
+
+Not measured: the other data, address and control lines of the CPU, SAM, PIAs, 6847 and EPROMs; the other six DRAMs; the SAM's other outputs and the 6847's other pins; the rest of the keyboard header, joystick, printer, cassette and serial connectors (PL2, PL3, PL4, PL5, PL8); the cartridge connector's even row and other odd pins; the power and RF sections; the 6551 crystal XL1; IC1, IC25, IC24 and the other glue chips.

@@ -97,6 +97,10 @@ def sortkey(ref):
     return (m.group(1), int(m.group(2) or 0), m.group(3)) if m else (ref, 0, '')
 
 
+# crystal values that differ on the real board from the KiCad project (measured / read from the can)
+VALUE_FIX = {'dragon64': {'XL3': '14.31818MHz'}}
+
+
 def cstr(s): return s.replace('\\', '\\\\').replace('"', '\\"')
 
 
@@ -107,6 +111,8 @@ def main():
     path, prefix, comment = sys.argv[1:4]
     outdir = sys.argv[4] if len(sys.argv) > 4 else os.path.join(here, '..', 'src')
     parts, edge = read_pcb(path)
+    for c in parts:
+        c['value'] = VALUE_FIX.get(prefix, {}).get(c['ref'], c['value'])
     allpads = [p for c in parts for p in c['pads']]
     xs = [q[0] for q in edge] or [p[1] for p in allpads]
     ys = [q[1] for q in edge] or [p[2] for p in allpads]

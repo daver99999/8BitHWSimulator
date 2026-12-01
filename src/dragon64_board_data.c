@@ -1924,7 +1924,7 @@ static const bd_comp_t comps[] = {
     { "VR1", "10K", "Potentiometer_Vishay_T73XX_Horizontal", 1305, 3 },
     { "XL1", "1.8432MHz", "Crystal_HC33-U_Horizontal_1EP_style2", 1308, 5 },
     { "XL2", "4.433619MHz", "Crystal_HC18-U_Horizontal_1EP_style2", 1313, 5 },
-    { "XL3", "14.218MHz", "Crystal_HC18-U_Horizontal_1EP_style2", 1318, 5 },
+    { "XL3", "14.31818MHz", "Crystal_HC18-U_Horizontal_1EP_style2", 1318, 5 },
     { "XL4", "CXO_DIP8", "Oscillator_DIP-8", 1323, 4 },
     { "XL5", "1.8432MHz", "Crystal_HC18-U_Horizontal_1EP_style2", 1327, 5 },
 };

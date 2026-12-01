@@ -1,6 +1,6 @@
 /* dragon64.c - the Dragon 64 (issue 6 board; the Tano Dragon was an NTSC Dragon 64).
  *
- * As the Color Computer 2 the board makes its own timing: the 6883 SAM divides the 14.218 MHz crystal XL3 into the 6809E's E and
+ * As the Color Computer 2 the board makes its own timing: the 6883 SAM divides the 14.31818 MHz crystal XL3 (silkscreened XL2 on the real board) into the 6809E's E and
  * Q clocks (16 periods a cycle) and the RAM's /RAS, /CAS and multiplexed address. The 6847 draws the picture from the RAM's
  * bytes, which a 74LS273 holds for it, and its CLK is the SAM's VCLK, gated by the counters and gates of the PAL timing (they
  * stretch the 262 line field of the 6847 to the 312 lines of 50 Hz). Nothing in this file drives a bus cycle: a step is half a
